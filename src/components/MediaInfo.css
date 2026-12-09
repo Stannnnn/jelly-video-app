@@ -165,6 +165,7 @@
 .media-page > .media-info > .media-header > .banner-content > .details > .description {
     font-size: 0.8125rem;
     line-height: 1.4;
+    opacity: 0.9;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

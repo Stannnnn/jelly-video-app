@@ -5,7 +5,7 @@
 
 .downloads-page > .queue-list > .download-info {
     margin: 0 2px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .downloads-page > .queue-list > .download-info > .time {
@@ -62,13 +62,13 @@
     width: calc(100% - 16px);
     border-radius: 8px;
     backdrop-filter: blur(2px);
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--progress-bar);
     background: linear-gradient(
         to right,
         var(--brand-color) 0%,
         var(--brand-color) var(--progress-percent, 0%),
-        rgba(255, 255, 255, 0.16) var(--progress-percent, 0%),
-        rgba(255, 255, 255, 0.16) 100%
+        var(--progress-bar) var(--progress-percent, 0%),
+        var(--progress-bar) 100%
     );
 }
 

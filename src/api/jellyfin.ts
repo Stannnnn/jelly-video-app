@@ -687,14 +687,43 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
     const getCastCrew = async (itemId: string) => {
         const item = await getItemById(itemId)
 
-        // Convert People to MediaItem format for rendering
-        const peopleAsItems = (item.People || []).slice(0, 16).map(person => ({
-            Id: person.Id || '',
-            Name: person.Name || '',
-            Type: 'Person' as const,
-            Role: person.Role || person.Type,
-            PrimaryImageTag: person.PrimaryImageTag,
-        }))
+        // Split people and cast roles and deduplication change
+        const raw = item.People || []
+
+        const priority = (t?: string | null) =>
+            t === 'Creator'
+                ? 0
+                : t === 'Director'
+                  ? 1
+                  : t === 'Writer'
+                    ? 2
+                    : t === 'Producer'
+                      ? 3
+                      : t === 'Actor' || t === 'GuestStar'
+                        ? 4
+                        : 5
+
+        const seen = new Set<string>()
+
+        const peopleAsItems = raw
+            .filter(p => p.Id)
+            .sort((a, b) => priority(a.Type) - priority(b.Type))
+            .filter(p => {
+                if (seen.has(p.Id!)) return false
+                seen.add(p.Id!)
+                return true
+            })
+            .slice(0, 16)
+            .map(p => ({
+                Id: p.Id!,
+                Name: p.Name || '',
+                Type: 'Person' as const,
+                Role:
+                    p.Type === 'Creator' || p.Type === 'Director' || p.Type === 'Writer' || p.Type === 'Producer'
+                        ? p.Type
+                        : p.Role || p.Type || '',
+                PrimaryImageTag: p.PrimaryImageTag,
+            }))
 
         return {
             item: await parseItemDto(item),
