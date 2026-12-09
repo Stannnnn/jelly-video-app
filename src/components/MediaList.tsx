@@ -116,6 +116,7 @@ export const MediaList = ({
                                 }
                             />
                         )}
+                        <div className="border" />
                     </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>
@@ -175,6 +176,7 @@ export const MediaList = ({
                                 style={{ '--progress-percent': '0%' } as React.CSSProperties}
                             />
                         )}
+                        <div className="border" />
                     </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>
@@ -214,6 +216,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
+                        <div className="border" />
                     </div>
                     <div
                         className="media-details"
@@ -267,6 +270,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
+                        <div className="border" />
                     </div>
                     <div
                         className="media-details"
@@ -361,6 +365,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
+                        <div className="border" />
                     </div>
                     <div
                         className="media-details"
@@ -446,6 +451,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
+                        <div className="border" />
                     </div>
                     <div className="media-details" {...(disableEvents ? {} : { onClick: () => handleItemClick(item) })}>
                         {item.Type === 'Episode' ? (
@@ -492,6 +498,7 @@ export const MediaList = ({
                 >
                     <div className="media-thumbnail">
                         <JellyImg item={item} type={'Primary'} width={120} height={120} />
+                        <div className="border" />
                     </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>

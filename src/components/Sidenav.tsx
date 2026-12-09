@@ -193,6 +193,7 @@ export const Sidenav = (props: { username: string }) => {
                                                                     width={36}
                                                                     height={36}
                                                                 />
+                                                                <div className="border" />
                                                             </div>
                                                         ) : (
                                                             <div className="thumbnail-container">
@@ -202,6 +203,7 @@ export const Sidenav = (props: { username: string }) => {
                                                                     width={36}
                                                                     height={54}
                                                                 />
+                                                                <div className="border" />
                                                             </div>
                                                         )}
                                                         <div className="details">

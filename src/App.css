@@ -41,6 +41,8 @@ img[alt] {
 .fallback-thumbnail {
     width: 100%;
     height: 100%;
+    border-radius: 16px;
+    corner-shape: squircle;
     background-color: var(--bg-color-secondary);
 }
 
@@ -198,6 +200,7 @@ html.light {
     --scrollbar-color: #a8a8a8;
     --scrollbar-color-hover: #8a8a8a;
     --dropdown-shadow: 0 0 4px rgba(0, 0, 0, 0.06);
+    --shadow-border: rgba(0, 0, 0, 0.08);
 }
 
 html.dark {
@@ -234,6 +237,7 @@ html.dark {
     --scrollbar-color: #78767c;
     --scrollbar-color-hover: #aba9af;
     --dropdown-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+    --shadow-border: rgba(255, 255, 255, 0.08);
 }
 
 html:has(> body > #root > .video-app > .interface) {

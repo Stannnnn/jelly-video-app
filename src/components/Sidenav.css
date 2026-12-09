@@ -232,6 +232,7 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
 }
 
 .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_results > .results > .result > .thumbnail-container {
+    position: relative;
     flex-shrink: 0;
 }
 
@@ -263,7 +264,7 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .thumbnail {
     width: 36px;
     height: 36px;
-    border-radius: 16px;
+    border-radius: 12px;
 }
 
 .sidenav
@@ -276,6 +277,10 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .thumbnail-container
     > .fallback-thumbnail {
     position: relative;
+    width: 36px;
+    height: 54px;
+    border-radius: 10px;
+    corner-shape: squircle;
     background-color: var(--bg-color-tertiary);
 }
 
@@ -300,6 +305,52 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     mask-position: center;
     mask-size: 52%;
     background-color: var(--font-color-secondary);
+}
+
+.sidenav
+    > .sidenav_wrapper
+    > .sidenav_content
+    > .search
+    > .search_results
+    > .results
+    > .result
+    > .thumbnail-container.person
+    > .fallback-thumbnail {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+}
+
+.sidenav
+    > .sidenav_wrapper
+    > .sidenav_content
+    > .search
+    > .search_results
+    > .results
+    > .result
+    > .thumbnail-container
+    > .border {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    corner-shape: squircle;
+    border: 1px solid var(--shadow-border);
+}
+
+.sidenav
+    > .sidenav_wrapper
+    > .sidenav_content
+    > .search
+    > .search_results
+    > .results
+    > .result
+    > .thumbnail-container.person
+    > .border {
+    border-radius: 12px;
 }
 
 .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_results > .results > .result > .details {
