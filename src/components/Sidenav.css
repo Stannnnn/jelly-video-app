@@ -248,7 +248,8 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     width: 36px;
     height: 54px;
     object-fit: cover;
-    border-radius: 5px;
+    border-radius: 10px;
+    corner-shape: squircle;
 }
 
 .sidenav
@@ -262,7 +263,7 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .thumbnail {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 16px;
 }
 
 .sidenav

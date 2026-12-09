@@ -29,7 +29,6 @@
         "@tauri-apps/plugin-shell": "^2.3.4",
         "@types/node": "^25.0.10",
         "axios": "^1.13.2",
-        "figma-squircle": "^1.1.0",
         "react": "^19.2.3",
         "react-dom": "^19.2.3",
         "react-router-dom": "^7.13.0",

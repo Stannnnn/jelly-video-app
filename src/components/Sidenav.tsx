@@ -13,7 +13,6 @@ import { useUpdateChecker } from '../hooks/useUpdateChecker'
 import { InlineLoader } from './InlineLoader'
 import { JellyImg } from './JellyImg'
 import './Sidenav.css'
-import { Squircle } from './Squircle'
 import { DownloadingIcon, SearchClearIcon, SearchIcon } from './SvgIcons'
 
 export const Sidenav = (props: { username: string }) => {
@@ -187,33 +186,23 @@ export const Sidenav = (props: { username: string }) => {
                                                         className="result"
                                                     >
                                                         {item.Type === 'Person' ? (
-                                                            <Squircle
-                                                                width={36}
-                                                                height={36}
-                                                                cornerRadius={8}
-                                                                className="thumbnail-container person"
-                                                            >
+                                                            <div className="thumbnail-container person">
                                                                 <JellyImg
                                                                     item={item}
                                                                     type="Primary"
                                                                     width={36}
                                                                     height={36}
                                                                 />
-                                                            </Squircle>
+                                                            </div>
                                                         ) : (
-                                                            <Squircle
-                                                                width={36}
-                                                                height={54}
-                                                                cornerRadius={5}
-                                                                className="thumbnail-container"
-                                                            >
+                                                            <div className="thumbnail-container">
                                                                 <JellyImg
                                                                     item={item}
                                                                     type="Primary"
                                                                     width={36}
                                                                     height={54}
                                                                 />
-                                                            </Squircle>
+                                                            </div>
                                                         )}
                                                         <div className="details">
                                                             <div

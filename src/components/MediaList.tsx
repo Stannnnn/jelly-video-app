@@ -6,7 +6,6 @@ import { MediaItem } from '../api/jellyfin'
 import { useDisplayItems } from '../hooks/useDisplayItems'
 import { JellyImg } from './JellyImg'
 import { Skeleton } from './Skeleton'
-import { Squircle } from './Squircle'
 import { DownloadedIcon, DownloadingIcon, VideoPlayIcon } from './SvgIcons'
 import { VirtuosoWindow } from './VirtuosoWindow'
 
@@ -102,7 +101,7 @@ export const MediaList = ({
                               onClick: () => handleItemClick(item),
                           })}
                 >
-                    <Squircle width={180} height={270} cornerRadius={8} isResponsive={true} className="media-thumbnail">
+                    <div className="media-thumbnail">
                         <JellyImg item={item} type={'Primary'} width={180} height={270} />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
                         {currentDownloadingId === item.Id && item.offlineState === 'downloading' && (
@@ -117,7 +116,7 @@ export const MediaList = ({
                                 }
                             />
                         )}
-                    </Squircle>
+                    </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>
                             {item.Name}
@@ -165,7 +164,7 @@ export const MediaList = ({
                     ref={el => setRowRefs(index, el)}
                     {...(disableEvents ? {} : { onClick: () => handleItemClick(item) })}
                 >
-                    <Squircle width={170} height={170} cornerRadius={8} isResponsive={true} className="media-thumbnail">
+                    <div className="media-thumbnail">
                         <JellyImg item={item} type={'Primary'} width={170} height={170} />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
                         {currentDownloadingId === item.Id && item.offlineState === 'downloading' && (
@@ -176,7 +175,7 @@ export const MediaList = ({
                                 style={{ '--progress-percent': '0%' } as React.CSSProperties}
                             />
                         )}
-                    </Squircle>
+                    </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>
                             {item.Name}
@@ -197,11 +196,7 @@ export const MediaList = ({
                     className={`media-item landscape episode-item ${isActive ? 'active' : ''} ${className || ''}`}
                     ref={el => setRowRefs(index, el)}
                 >
-                    <Squircle
-                        width={320}
-                        height={180}
-                        cornerRadius={8}
-                        isResponsive={true}
+                    <div
                         className="media-thumbnail"
                         {...(disableEvents
                             ? {}
@@ -219,7 +214,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
-                    </Squircle>
+                    </div>
                     <div
                         className="media-details"
                         {...(disableEvents
@@ -247,10 +242,7 @@ export const MediaList = ({
                     className={`media-item landscape continue-watching ${className || ''}`}
                     ref={el => setRowRefs(index, el)}
                 >
-                    <Squircle
-                        width={280}
-                        height={158}
-                        cornerRadius={8}
+                    <div
                         className="media-thumbnail"
                         {...(disableEvents
                             ? {}
@@ -275,7 +267,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
-                    </Squircle>
+                    </div>
                     <div
                         className="media-details"
                         {...(disableEvents
@@ -336,11 +328,7 @@ export const MediaList = ({
         } else if (type === 'mixedSmall') {
             return (
                 <div className={`media-item landscape small ${className || ''}`} ref={el => setRowRefs(index, el)}>
-                    <Squircle
-                        width={320}
-                        height={180}
-                        cornerRadius={8}
-                        isResponsive={true}
+                    <div
                         className="media-thumbnail"
                         {...(disableEvents
                             ? {}
@@ -373,7 +361,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
-                    </Squircle>
+                    </div>
                     <div
                         className="media-details"
                         {...(disableEvents
@@ -434,11 +422,7 @@ export const MediaList = ({
         } else if (type === 'specials') {
             return (
                 <div className={`media-item landscape specials ${className || ''}`} ref={el => setRowRefs(index, el)}>
-                    <Squircle
-                        width={320}
-                        height={180}
-                        cornerRadius={8}
-                        isResponsive={true}
+                    <div
                         className="media-thumbnail"
                         {...(disableEvents
                             ? {}
@@ -462,7 +446,7 @@ export const MediaList = ({
                             </div>
                         </div>
                         <ProgressBar item={item} />
-                    </Squircle>
+                    </div>
                     <div className="media-details" {...(disableEvents ? {} : { onClick: () => handleItemClick(item) })}>
                         {item.Type === 'Episode' ? (
                             <>
@@ -506,15 +490,9 @@ export const MediaList = ({
                               onClick: () => handleItemClick(item),
                           })}
                 >
-                    <Squircle
-                        width={120}
-                        height={120}
-                        cornerRadius={12}
-                        isResponsive={true}
-                        className="media-thumbnail"
-                    >
+                    <div className="media-thumbnail">
                         <JellyImg item={item} type={'Primary'} width={120} height={120} />
-                    </Squircle>
+                    </div>
                     <div className="media-details">
                         <span className="title" title={item.Name}>
                             {item.Name}
