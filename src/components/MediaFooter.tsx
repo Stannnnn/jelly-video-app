@@ -10,8 +10,8 @@ export const MediaFooter = ({ item }: { item: MediaItem }) => {
                 const fileName = source.Path?.split(/[\\/]/).pop() || source.Name || `Version ${index + 1}`
                 const fileSize = source.Size
                     ? source.Size >= 1e9
-                        ? `${(source.Size / 1e9).toFixed(2)}GB`
-                        : `${(source.Size / 1e6).toFixed(0)}MB`
+                        ? `${(source.Size / 1e9).toFixed(1)} GB`
+                        : `${(source.Size / 1e6).toFixed(0)} MB`
                     : null
                 const videoStream = source.MediaStreams?.find(s => s.Type === 'Video')
 

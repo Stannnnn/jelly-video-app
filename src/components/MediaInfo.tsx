@@ -565,7 +565,17 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
                                                 qualityBadge = `${qualityBadge} HDR`
                                             }
 
-                                            const details = [bitrateMbps ? `${bitrateMbps} Mbps` : null, qualityBadge]
+                                            const fileSize = source.Size
+                                                ? source.Size >= 1e9
+                                                    ? `${(source.Size / 1e9).toFixed(1)} GB`
+                                                    : `${(source.Size / 1e6).toFixed(0)} MB`
+                                                : null
+
+                                            const details = [
+                                                bitrateMbps ? `${bitrateMbps} Mbps` : null,
+                                                qualityBadge,
+                                                fileSize,
+                                            ]
                                                 .filter(Boolean)
                                                 .join(', ')
 
@@ -696,9 +706,16 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
                                                                         qualityBadge = `${qualityBadge} HDR`
                                                                     }
 
+                                                                    const fileSize = source.Size
+                                                                        ? source.Size >= 1e9
+                                                                            ? `${(source.Size / 1e9).toFixed(1)} GB`
+                                                                            : `${(source.Size / 1e6).toFixed(0)} MB`
+                                                                        : null
+
                                                                     const details = [
                                                                         bitrateMbps ? `${bitrateMbps} Mbps` : null,
                                                                         qualityBadge,
+                                                                        fileSize,
                                                                     ]
                                                                         .filter(Boolean)
                                                                         .join(', ')
