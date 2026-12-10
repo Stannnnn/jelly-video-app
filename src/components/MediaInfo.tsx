@@ -10,7 +10,7 @@ import {
 } from '@primer/octicons-react'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { MediaItem } from '../api/jellyfin'
 import { useAudioStorageContext } from '../context/AudioStorageContext/AudioStorageContext'
 import { useDownloadContext } from '../context/DownloadContext/DownloadContext'
@@ -36,7 +36,7 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
     const navigate = useNavigate()
     const { addToFavorites, removeFromFavorites } = useFavorites()
     const { markAsPlayed, markAsUnplayed } = useWatchedState()
-    const { addToDownloads, removeFromDownloads } = useDownloadContext()
+    const { addToDownloads, removeFromDownloads, downloadProgress } = useDownloadContext()
     const audioStorage = useAudioStorageContext()
     const { enablePlaylists } = useSidenavContext()
     const { addToCollection, createCollection, renameCollection, deleteCollection } = useCollections()
@@ -401,6 +401,10 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
         }
     }, [closeMoreDropdown, isDownloadDropdownOpen, isMoreDropdownOpen, isVersionDropdownOpen])
 
+    const downloadPercentage = downloadProgress?.total
+        ? Math.min(100, Math.round((downloadProgress.downloaded / downloadProgress.total) * 100))
+        : 0
+
     //const genres = item.Genres?.join(',') || ''
     const year = item.PremiereDate ? new Date(item.PremiereDate).getFullYear() : item.ProductionYear
     const endyear = item.EndDate ? new Date(item.EndDate).getFullYear() : item.ProductionYear
@@ -617,18 +621,23 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
                     <div className="secondary">
                         {item.offlineState &&
                             (item.offlineState === 'downloaded' || item.offlineState === 'downloading') && (
-                                <div
+                                <Link
+                                    to="/downloads"
                                     className={`download-state ${
                                         item.offlineState === 'downloaded' ? 'downloaded' : 'downloading'
                                     }`}
-                                    title={item.offlineState === 'downloaded' ? 'Downloaded' : 'Downloading'}
+                                    title={
+                                        item.offlineState === 'downloaded'
+                                            ? 'Downloaded'
+                                            : `Downloading ${downloadPercentage}%`
+                                    }
                                 >
                                     {item.offlineState === 'downloaded' ? (
                                         <DownloadedIcon width={18} height={18} />
                                     ) : (
                                         <DownloadingIcon width={18} height={18} />
                                     )}
-                                </div>
+                                </Link>
                             )}
                         <div className="more-container" ref={moreButtonRef}>
                             <div

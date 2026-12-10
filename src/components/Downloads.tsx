@@ -42,6 +42,11 @@ export const Downloads = () => {
                         disableEvents={true}
                         progressBarRef={progressBarRef}
                         currentDownloadingId={currentDownloadingId}
+                        downloadPercentage={
+                            downloadProgress?.total
+                                ? Math.round((downloadProgress.downloaded / downloadProgress.total) * 100)
+                                : 0
+                        }
                         removeButton={item => (
                             <div
                                 className="icon remove"

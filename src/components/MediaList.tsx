@@ -23,6 +23,7 @@ export const MediaList = ({
     parentItem,
     progressBarRef,
     currentDownloadingId,
+    downloadPercentage,
     virtuosoRef,
     onRangeChange,
     overscan,
@@ -41,6 +42,7 @@ export const MediaList = ({
     parentItem?: MediaItem
     progressBarRef?: React.RefObject<HTMLDivElement | null>
     currentDownloadingId?: string
+    downloadPercentage?: number
     virtuosoRef?: React.RefObject<VirtuosoHandle | null>
     onRangeChange?: (range: { startIndex: number; endIndex: number }) => void
     overscan?: number
@@ -108,10 +110,10 @@ export const MediaList = ({
                             <div
                                 ref={progressBarRef as React.RefObject<HTMLDivElement>}
                                 className="progress-indicator"
-                                title="Download progress"
+                                title={`Downloading ${downloadPercentage ?? 0}%`}
                                 style={
                                     {
-                                        '--progress-percent': '0%',
+                                        '--progress-percent': `${downloadPercentage ?? 0}%`,
                                     } as React.CSSProperties
                                 }
                             />

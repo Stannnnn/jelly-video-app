@@ -505,6 +505,8 @@
 }
 
 .media-page > .media-info > .media-actions > .actions > .secondary > .download-state {
+    position: relative;
+    cursor: pointer;
     padding: 4px;
     fill: var(--font-color-secondary);
     transition: fill 0.2s ease-out;
