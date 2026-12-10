@@ -310,7 +310,7 @@ body:has(.video-app > .video-container) {
 
 .video-app > .video-container > .video-controls > .progress > .progress-container > .progress-preview {
     position: absolute;
-    bottom: 14px;
+    bottom: 12px;
     transform: translateX(-50%);
     pointer-events: none;
     display: flex;
@@ -352,6 +352,19 @@ body:has(.video-app > .video-container) {
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
 }
 
+@supports (corner-shape: squircle) {
+    .video-app
+        > .video-container
+        > .video-controls
+        > .progress
+        > .progress-container
+        > .progress-preview
+        > .preview-thumbnail {
+        border-radius: 24px;
+        corner-shape: squircle;
+    }
+}
+
 .video-app
     > .video-container
     > .video-controls
@@ -367,6 +380,20 @@ body:has(.video-app > .video-container) {
     height: 100%;
     border-radius: 12px;
     box-shadow: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset;
+}
+
+@supports (corner-shape: squircle) {
+    .video-app
+        > .video-container
+        > .video-controls
+        > .progress
+        > .progress-container
+        > .progress-preview
+        > .preview-thumbnail
+        > .shadow-border {
+        border-radius: 24px;
+        corner-shape: squircle;
+    }
 }
 
 .video-app > .video-container > .video-controls > .progress > .progress-container > .progress-preview > .preview-time {
@@ -461,7 +488,7 @@ body:has(.video-app > .video-container) {
 .video-app > .video-container > .video-controls > .controls > .primary > .volume > .volume-wrapper > .volume-bar {
     position: relative;
     cursor: pointer;
-    width: 72px;
+    width: 64px;
     height: 4px;
     border-radius: 3px;
     background: rgba(255, 255, 255, 0.2);
@@ -622,12 +649,12 @@ body:has(.video-app > .video-container) {
 .video-app > .video-container > .video-controls > .controls > .secondary > .actions > .video-menu > .menu-container {
     position: absolute;
     z-index: 1;
-    bottom: 54px;
-    right: 0;
+    bottom: 60px;
+    right: -38px;
     overflow: hidden;
     white-space: nowrap;
     border-radius: 12px;
-    background-color: rgba(48, 48, 48, 0.88);
+    background-color: rgba(48, 48, 48, 0.9);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     opacity: 0;
     visibility: hidden;
@@ -637,6 +664,20 @@ body:has(.video-app > .video-container) {
         transform 0.32s cubic-bezier(0.33, 0, 0.2, 1),
         width 0.32s cubic-bezier(0.33, 0, 0.2, 1),
         height 0.32s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+@supports (corner-shape: squircle) {
+    .video-app
+        > .video-container
+        > .video-controls
+        > .controls
+        > .secondary
+        > .actions
+        > .video-menu
+        > .menu-container {
+        border-radius: 24px;
+        corner-shape: squircle;
+    }
 }
 
 .video-app
@@ -717,6 +758,22 @@ body:has(.video-app > .video-container) {
     padding: 8px 12px;
     border-radius: 8px;
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .video-app
+        > .video-container
+        > .video-controls
+        > .controls
+        > .secondary
+        > .actions
+        > .video-menu
+        > .menu-container
+        > .menu-view
+        .menu-item {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .video-app
@@ -1030,6 +1087,13 @@ body:has(.video-app > .video-container) {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     background-color: rgba(255, 255, 255, 0.92);
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .video-app > .video-container > .intro-skip-overlay > .intro-skip-button {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .video-app > .video-container > .intro-skip-overlay > .intro-skip-button:hover {

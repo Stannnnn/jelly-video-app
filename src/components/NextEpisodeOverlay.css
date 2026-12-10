@@ -19,7 +19,7 @@
     min-width: 320px;
     max-width: 360px;
     border-radius: 14px;
-    background-color: rgba(20, 20, 20, 0.88);
+    background-color: rgba(32, 32, 32, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.06);
     opacity: 0;
     visibility: hidden;
@@ -29,6 +29,13 @@
         visibility 0.32s cubic-bezier(0.33, 0, 0.2, 1),
         transform 0.32s cubic-bezier(0.33, 0, 0.2, 1);
     pointer-events: none;
+}
+
+@supports (corner-shape: squircle) {
+    .next-episode-overlay {
+        border-radius: 28px;
+        corner-shape: squircle;
+    }
 }
 
 .next-episode-overlay.visible {
@@ -104,6 +111,13 @@
     padding: 9px 16px;
     border-radius: 8px;
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .next-episode-overlay > .next-episode-content > .next-episode-actions > .btn {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .next-episode-overlay > .next-episode-content > .next-episode-actions > .btn.play-now {

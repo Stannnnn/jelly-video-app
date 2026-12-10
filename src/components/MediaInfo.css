@@ -228,6 +228,13 @@
     transition: background-color 0.2s ease-out;
 }
 
+@supports (corner-shape: squircle) {
+    .media-page > .media-info > .media-actions > .actions > .primary > .play-media > .container {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .media-page
     > .media-info
     > .media-actions
@@ -267,6 +274,21 @@
     border-bottom-right-radius: 8px;
     border: 1px solid var(--border-color);
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .primary
+        > .play-media
+        > .version-container
+        > .version-select {
+        border-top-right-radius: 16px;
+        border-bottom-right-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page
@@ -344,6 +366,20 @@
         transform 0.32s cubic-bezier(0.33, 0, 0.2, 1);
 }
 
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .primary
+        > .play-media
+        > .version-container
+        > .version-dropdown {
+        border-radius: 20px;
+        corner-shape: squircle;
+    }
+}
+
 .media-page
     > .media-info
     > .media-actions
@@ -403,6 +439,21 @@
     padding: 6px 12px;
     border-radius: 6px;
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .primary
+        > .play-media
+        > .version-container
+        > .version-dropdown
+        > .version-dropdown-item {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page
@@ -521,6 +572,13 @@
         transform 0.32s cubic-bezier(0.33, 0, 0.2, 1);
 }
 
+@supports (corner-shape: squircle) {
+    .media-page > .media-info > .media-actions > .actions > .secondary > .more-container > .more-dropdown {
+        border-radius: 20px;
+        corner-shape: squircle;
+    }
+}
+
 .media-page > .media-info > .media-actions > .actions > .secondary > .more-container > .more-dropdown.open {
     opacity: 1;
     visibility: visible;
@@ -613,6 +671,20 @@
     padding: 6px 12px;
     border-radius: 6px;
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .secondary
+        > .more-container
+        > .more-dropdown
+        > .more-dropdown-item {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page
@@ -729,6 +801,21 @@
         opacity 0.32s cubic-bezier(0.33, 0, 0.2, 1),
         visibility 0.32s cubic-bezier(0.33, 0, 0.2, 1),
         transform 0.32s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .secondary
+        > .more-container
+        > .more-dropdown
+        > .more-dropdown-item
+        > .sub-dropdown {
+        border-radius: 20px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page
@@ -892,6 +979,23 @@
     transition: background-color 0.2s ease-out;
 }
 
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .secondary
+        > .more-container
+        > .more-dropdown
+        > .more-dropdown-item
+        > .sub-dropdown
+        > .input-container
+        > .create-btn {
+        border-radius: 10px;
+        corner-shape: squircle;
+    }
+}
+
 .media-page
     > .media-info
     > .media-actions
@@ -955,6 +1059,23 @@
     transition:
         background-color 0.2s ease-out,
         opacity 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .media-page
+        > .media-info
+        > .media-actions
+        > .actions
+        > .secondary
+        > .more-container
+        > .more-dropdown
+        > .more-dropdown-item
+        > .sub-dropdown
+        > .dropdown-content
+        > .dropdown-item {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page

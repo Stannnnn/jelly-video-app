@@ -41,9 +41,15 @@ img[alt] {
 .fallback-thumbnail {
     width: 100%;
     height: 100%;
-    border-radius: 16px;
-    corner-shape: squircle;
+    border-radius: 8px;
     background-color: var(--bg-color-secondary);
+}
+
+@supports (corner-shape: squircle) {
+    .fallback-thumbnail {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 select {
@@ -364,6 +370,13 @@ body.lockscroll {
     background-color: var(--error-background);
 }
 
+@supports (corner-shape: squircle) {
+    .login > .login_form > .error_placeholder > .error {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .login > .login_form > .title {
     font-size: 1.75rem;
     font-weight: 700;
@@ -390,6 +403,13 @@ body.lockscroll {
     outline: 1px solid var(--border-color);
 }
 
+@supports (corner-shape: squircle) {
+    .login > .login_form > .input_container > input {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .login > .login_form > .submit_button {
     cursor: pointer;
     font-size: 0.75rem;
@@ -402,6 +422,13 @@ body.lockscroll {
     margin-top: 4px;
     background-color: var(--btn-brand-color);
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .login > .login_form > .submit_button {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .login > .login_form button:hover:not(:disabled) {
@@ -514,6 +541,13 @@ body.lockscroll {
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-color);
+}
+
+@supports (corner-shape: squircle) {
+    .main > .main_header > .secondary > .sorting {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .main > .main_header > .secondary > .sorting > .filter {
@@ -665,6 +699,14 @@ body.lockscroll {
 .home-page > .section > .container > .see-more:hover,
 .search-results-page > .section > .container > .see-more:hover {
     background-color: var(--bg-color-tertiary);
+}
+
+@supports (corner-shape: squircle) {
+    .home-page > .section > .container > .see-more,
+    .search-results-page > .section > .container > .see-more {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
 }
 
 /* Scroller for continue-watching */

@@ -4,9 +4,20 @@
 
 .settings-page > .section {
     padding: 14px 16px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
     border-radius: 12px;
     border: 1px solid var(--border-color);
+}
+
+.settings-page > .section.session {
+    margin-bottom: 0;
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section {
+        border-radius: 24px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section > .title {
@@ -24,6 +35,13 @@
     border-radius: 6px;
     background-color: var(--btn-brand-color);
     transition: background-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section .btn {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section .btn:hover:not(:disabled) {
@@ -66,6 +84,13 @@
     background-size: cover;
     background-color: var(--bg-color-secondary);
     transition: outline-color 0.2s ease-out;
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section.appearance > .container > .options > .option > .visual {
+        border-radius: 20px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section.appearance > .container > .options > .option.active > .visual {
@@ -180,6 +205,13 @@
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-color);
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section.ui > .inner > .container > .sorting {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section.ui > .inner > .container > .sorting > .filter {
@@ -306,6 +338,13 @@
     background-color: var(--bg-color-secondary);
 }
 
+@supports (corner-shape: squircle) {
+    .settings-page > .section .desc > .note > code {
+        border-radius: 8px;
+        corner-shape: squircle;
+    }
+}
+
 /* Shortcuts */
 .settings-page > .section.shortcuts > .title {
     margin-bottom: 4px;
@@ -338,6 +377,13 @@
     border: 1px solid var(--border-color);
     border-bottom: 1px solid var(--brand-color);
     background-color: var(--bg-color-secondary);
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section.shortcuts > .desc > .keys > .container > .key {
+        border-radius: 8px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section.shortcuts > .desc > .keys > .container > .key:last-child {
@@ -477,6 +523,14 @@
     background-color: var(--bg-color-secondary);
 }
 
+@supports (corner-shape: squircle) {
+    .settings-page > .section.mpv-config > .config-editor > .config-block > .config-header {
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .settings-page > .section.mpv-config > .config-editor > .config-block > .config-header > .title {
     font-weight: 500;
 }
@@ -503,6 +557,13 @@
     background-color: var(--bg-color);
 }
 
+@supports (corner-shape: squircle) {
+    .settings-page > .section.mpv-config > .config-editor > .config-block > .config-header > .description > code {
+        border-radius: 8px;
+        corner-shape: squircle;
+    }
+}
+
 .settings-page > .section.mpv-config > .config-editor > .config-block > .config-textarea {
     font-family: monospace, var(--inter-font);
     font-size: 0.8rem;
@@ -521,6 +582,14 @@
     overflow-x: hidden;
     scrollbar-width: thin;
     -webkit-overflow-scrolling: touch;
+}
+
+@supports (corner-shape: squircle) {
+    .settings-page > .section.mpv-config > .config-editor > .config-block > .config-textarea {
+        border-bottom-left-radius: 16px;
+        border-bottom-right-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .settings-page > .section.mpv-config > .config-editor > .config-block > .config-textarea::placeholder {

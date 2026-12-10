@@ -42,6 +42,13 @@
     transition: background-color 0.2s ease-out;
 }
 
+@supports (corner-shape: squircle) {
+    .media-page > .media-content > .section > .container > .see-more {
+        border-radius: 12px;
+        corner-shape: squircle;
+    }
+}
+
 .media-page > .media-content > .section > .container > .option {
     display: flex;
     align-items: center;
@@ -56,6 +63,13 @@
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-color);
+}
+
+@supports (corner-shape: squircle) {
+    .media-page > .media-content > .section > .container > .option > .sorting {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .media-page > .media-content > .section > .container > .option > .sorting > .filter {

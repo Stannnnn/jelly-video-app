@@ -120,6 +120,13 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
         color 0.2s ease-out;
 }
 
+@supports (corner-shape: squircle) {
+    .sidenav > .sidenav_wrapper > .sidenav_content > ul > li > a {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .sidenav > .sidenav_wrapper > .sidenav_content > ul > li > a:hover {
     background-color: var(--bg-color-tertiary);
 }
@@ -153,6 +160,13 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     overflow: hidden;
     outline: 1px solid var(--border-color);
     background-color: var(--bg-color);
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_header > .input_container {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
 }
 
 .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_header > .input_container > .search-icon {
@@ -222,6 +236,13 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
         color 0.2s ease-out;
 }
 
+@supports (corner-shape: squircle) {
+    .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_results > .results > .result {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_results > .results > .result:hover {
     background-color: var(--bg-color-tertiary);
 }
@@ -249,8 +270,22 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     width: 36px;
     height: 54px;
     object-fit: cover;
-    border-radius: 10px;
-    corner-shape: squircle;
+    border-radius: 5px;
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container
+        > .thumbnail {
+        border-radius: 10px;
+        corner-shape: squircle;
+    }
 }
 
 .sidenav
@@ -264,7 +299,21 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .thumbnail {
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: 6px;
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container.person
+        > .thumbnail {
+        border-radius: 12px;
+    }
 }
 
 .sidenav
@@ -279,9 +328,23 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     position: relative;
     width: 36px;
     height: 54px;
-    border-radius: 10px;
-    corner-shape: squircle;
+    border-radius: 5px;
     background-color: var(--bg-color-tertiary);
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container
+        > .fallback-thumbnail {
+        border-radius: 10px;
+        corner-shape: squircle;
+    }
 }
 
 .sidenav
@@ -318,7 +381,21 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .fallback-thumbnail {
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: 6px;
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container.person
+        > .fallback-thumbnail {
+        border-radius: 12px;
+    }
 }
 
 .sidenav
@@ -336,9 +413,23 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     left: 0;
     width: 100%;
     height: 100%;
-    border-radius: 10px;
-    corner-shape: squircle;
+    border-radius: 5px;
     border: 1px solid var(--shadow-border);
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container
+        > .border {
+        border-radius: 10px;
+        corner-shape: squircle;
+    }
 }
 
 .sidenav
@@ -350,7 +441,21 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
     > .result
     > .thumbnail-container.person
     > .border {
-    border-radius: 12px;
+    border-radius: 6px;
+}
+
+@supports (corner-shape: squircle) {
+    .sidenav
+        > .sidenav_wrapper
+        > .sidenav_content
+        > .search
+        > .search_results
+        > .results
+        > .result
+        > .thumbnail-container.person
+        > .border {
+        border-radius: 12px;
+    }
 }
 
 .sidenav > .sidenav_wrapper > .sidenav_content > .search > .search_results > .results > .result > .details {
