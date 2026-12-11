@@ -59,6 +59,8 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
         setRememberAudioTrack,
         rememberFilters,
         setRememberFilters,
+        combineHomeSections,
+        setCombineHomeSections,
         reloadMpv,
         showMpvConfig,
         setShowMpvConfig,
@@ -679,7 +681,25 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
             </div>
 
             <div className="section misc ui">
-                <div className="title">Miscellaneous</div>
+                <div className="title">Interface</div>
+                <div className="inner row">
+                    <div className="container">
+                        <div className="desc">
+                            <div className="subtitle">Home layout</div>
+                            <div className="subdesc">Combine continue watching and next up sections</div>
+                        </div>
+                        <div className="option">
+                            <label className="switch">
+                                <input
+                                    type="checkbox"
+                                    checked={combineHomeSections}
+                                    onChange={e => setCombineHomeSections(e.target.checked)}
+                                ></input>
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
                 <div className="inner row">
                     <div className="container">
                         <div className="desc">

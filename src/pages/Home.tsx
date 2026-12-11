@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { HorizontalScroller } from '../components/HorizontalScroller'
 import { MediaList } from '../components/MediaList'
+import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
 import { useJellyfinRecentlyPlayed } from '../hooks/Jellyfin/useJellyfinRecentlyPlayed'
 
 export const Home = () => {
+    const { combineHomeSections } = usePlaybackContext()
     const {
         recentlyPlayed,
         isLoading: isLoadingRecentlyPlayed,
@@ -24,6 +26,9 @@ export const Home = () => {
 
     const isHomeLoading = isLoadingRecentlyPlayed || isLoadingMovies || isLoadingSeries || isLoadingNextUp
 
+    const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])]
+    const isCombinedWatchLoading = isLoadingRecentlyPlayed || isLoadingNextUp
+
     const hasHomeContent =
         (recentlyPlayed?.length ?? 0) > 0 ||
         (recentlyAddedMovies?.length ?? 0) > 0 ||
@@ -36,19 +41,23 @@ export const Home = () => {
                 <div className="empty">There's nothing to watch here just yet</div>
             ) : (
                 <>
-                    {(isLoadingRecentlyPlayed || (recentlyPlayed && recentlyPlayed.length > 0)) && (
+                    {(isLoadingRecentlyPlayed ||
+                        (recentlyPlayed && recentlyPlayed.length > 0) ||
+                        (combineHomeSections && (isLoadingNextUp || (nextUp && nextUp.length > 0)))) && (
                         <div className="section continue-watching">
                             <div className="container">
-                                <div className="title">Continue Watching</div>
-                                {recentlyPlayed && recentlyPlayed.length >= 12 && (
+                                <div className="title">
+                                    {combineHomeSections ? 'Continue Watching & Next Up' : 'Continue Watching'}
+                                </div>
+                                {!combineHomeSections && recentlyPlayed && recentlyPlayed.length >= 12 && (
                                     <Link to="/recently-played" className="see-more noSelect">
                                         See more
                                     </Link>
                                 )}
                             </div>
                             <HorizontalScroller
-                                items={recentlyPlayed}
-                                isLoading={isLoadingRecentlyPlayed}
+                                items={combineHomeSections ? combinedWatchItems : recentlyPlayed}
+                                isLoading={combineHomeSections ? isCombinedWatchLoading : isLoadingRecentlyPlayed}
                                 type="mixed"
                                 itemWidth={304}
                             />
@@ -83,7 +92,7 @@ export const Home = () => {
                         </div>
                     )}
 
-                    {(isLoadingNextUp || (nextUp && nextUp.length > 0)) && (
+                    {!combineHomeSections && (isLoadingNextUp || (nextUp && nextUp.length > 0)) && (
                         <div className="section">
                             <div className="container">
                                 <div className="title">Next Up</div>

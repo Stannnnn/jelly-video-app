@@ -121,6 +121,14 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const [rememberFilters, setRememberFilters] = useState(localStorage.getItem('rememberFilters') === 'on')
     useEffect(() => localStorage.setItem('rememberFilters', rememberFilters ? 'on' : 'off'), [rememberFilters])
 
+    const [combineHomeSections, setCombineHomeSections] = useState(
+        localStorage.getItem('combineHomeSections') === 'on'
+    )
+    useEffect(
+        () => localStorage.setItem('combineHomeSections', combineHomeSections ? 'on' : 'off'),
+        [combineHomeSections]
+    )
+
     const [rememberSubtitleTrack, setRememberSubtitleTrack] = useState(
         localStorage.getItem('rememberSubtitleTrack') !== 'off'
     )
@@ -1335,6 +1343,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         setBitrate,
         rememberFilters,
         setRememberFilters,
+        combineHomeSections,
+        setCombineHomeSections,
         rememberSubtitleTrack,
         setRememberSubtitleTrack,
         rememberAudioTrack,
