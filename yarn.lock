@@ -432,10 +432,10 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@primer/octicons-react@^19.21.2":
-  version "19.21.2"
-  resolved "https://registry.yarnpkg.com/@primer/octicons-react/-/octicons-react-19.21.2.tgz#3eb02a681098f406a0d403b3942a4064bd01beea"
-  integrity sha512-Bk+S08EpeeWLFscUxwEY8t5z14KxByhIbPG6OiYXSNrkbzN4fmRetnB/C+K1srn4BWuRSwwFxUwvDI2ytgNrFw==
+"@primer/octicons-react@^19.43.1":
+  version "19.43.1"
+  resolved "https://registry.yarnpkg.com/@primer/octicons-react/-/octicons-react-19.43.1.tgz#ba5342fbc18866cf68b102aa9cedcd9a947402aa"
+  integrity sha512-04FQ5Dy8hLVxvI+MHN3fuyt6/OokHSuQSKmPelHTJ0lczcQU1tPak+yBD+eWLOYitHpRcsM9LyneR2sCdIpYQQ==
 
 "@rolldown/pluginutils@1.0.0-beta.53":
   version "1.0.0-beta.53"

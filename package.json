@@ -20,7 +20,7 @@
     "dependencies": {
         "@fontsource-variable/inter": "^5.2.8",
         "@jellyfin/sdk": "^1.0.0",
-        "@primer/octicons-react": "^19.21.2",
+        "@primer/octicons-react": "^19.43.1",
         "@tanstack/query-sync-storage-persister": "^5.90.22",
         "@tanstack/react-query": "^5.90.20",
         "@tanstack/react-query-persist-client": "^5.90.22",
