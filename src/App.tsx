@@ -24,6 +24,7 @@ import { SidenavContextProvider } from './context/SidenavContext/SidenavContextP
 import { ThemeContextProvider } from './context/ThemeContext/ThemeContextProvider'
 import { CollectionPage } from './pages/CollectionPage'
 import { Collections } from './pages/Collections'
+import { CombinedWatch } from './pages/CombinedWatch'
 import { EpisodePage } from './pages/EpisodePage'
 import { Favorites } from './pages/Favorites'
 import { Home } from './pages/Home'
@@ -303,6 +304,12 @@ const MainLayout = ({
                             <Route
                                 path="/recently-played"
                                 element={<Main pageTitle="Continue Watching" content={RecentlyPlayed} />}
+                            />
+                            <Route
+                                path="/continue-watching"
+                                element={
+                                    <Main pageTitle="Continue Watching & Next Up" content={CombinedWatch} />
+                                }
                             />
                             <Route
                                 path="/recently-added-movies"

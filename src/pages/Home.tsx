@@ -49,8 +49,13 @@ export const Home = () => {
                                 <div className="title">
                                     {combineHomeSections ? 'Continue Watching & Next Up' : 'Continue Watching'}
                                 </div>
-                                {!combineHomeSections && recentlyPlayed && recentlyPlayed.length >= 12 && (
-                                    <Link to="/recently-played" className="see-more noSelect">
+                                {(combineHomeSections
+                                    ? combinedWatchItems.length >= 12
+                                    : recentlyPlayed && recentlyPlayed.length >= 12) && (
+                                    <Link
+                                        to={combineHomeSections ? '/continue-watching' : '/recently-played'}
+                                        className="see-more noSelect"
+                                    >
                                         See more
                                     </Link>
                                 )}
