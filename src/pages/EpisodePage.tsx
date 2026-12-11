@@ -24,7 +24,7 @@ export const EpisodePage = () => {
 
     return (
         <div className="media-page episode">
-            <MediaInfo item={episode} />
+            <MediaInfo item={episode} showEpisodeLabel />
             <div className="media-content">
                 <div className="section more-episodes">
                     <div className="container">

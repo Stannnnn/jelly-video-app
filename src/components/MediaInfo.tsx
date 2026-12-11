@@ -33,7 +33,15 @@ import { JellyImg } from './JellyImg'
 import './MediaInfo.css'
 import { DownloadedIcon, DownloadingIcon, MoreIcon, PlayIcon } from './SvgIcons'
 
-export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentId?: string }) => {
+export const MediaInfo = ({
+    item,
+    playParentId,
+    showEpisodeLabel = false,
+}: {
+    item: MediaItem
+    playParentId?: string
+    showEpisodeLabel?: boolean
+}) => {
     const navigate = useNavigate()
     const { addToFavorites, removeFromFavorites } = useFavorites()
     const { markAsPlayed, markAsUnplayed } = useWatchedState()
@@ -414,6 +422,13 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
     const videoQuality = getVideoQuality(item)
 
     const displayTitle = useDisplayTitle(item)
+    const episodeLabel =
+        showEpisodeLabel &&
+        item.Type === BaseItemKind.Episode &&
+        item.ParentIndexNumber != null &&
+        item.IndexNumber != null
+            ? `S${String(item.ParentIndexNumber).padStart(2, '0')} E${String(item.IndexNumber).padStart(2, '0')}`
+            : null
     const runTimeTicks = item.RunTimeTicks || 0
 
     const { sortedVideoSources } = useJellyfinSortedVideoSources(item)
@@ -461,6 +476,11 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
                     </div>
                     <div className="details">
                         <div className="statistics noSelect">
+                            {episodeLabel && (
+                                <div className="episode-label" title="Current episode">
+                                    {episodeLabel}
+                                </div>
+                            )}
                             {runTimeTicks > 0 && item.Type !== BaseItemKind.Series && (
                                 <div className="duration" title="Duration">
                                     {formatDurationReadable(runTimeTicks)}
