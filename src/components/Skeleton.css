@@ -26,6 +26,13 @@
     border-radius: 8px;
 }
 
+@supports (corner-shape: squircle) {
+    .skeleton-loading > .skeleton-effect.thumbnail {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
 .skeleton-loading.portrait > .skeleton-effect.thumbnail {
     width: 100%;
     height: 100%;
@@ -43,6 +50,12 @@
     height: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 12px;
+}
+
+@supports (corner-shape: squircle) {
+    .skeleton-loading.square > .skeleton-effect.thumbnail {
+        border-radius: 24px;
+    }
 }
 
 .skeleton-loading.playlist-item > .skeleton-effect.thumbnail {
@@ -70,6 +83,13 @@
     border-radius: 5px;
 }
 
+@supports (corner-shape: squircle) {
+    .skeleton-loading > .skeleton-details > .skeleton-effect.title {
+        border-radius: 10px;
+        corner-shape: squircle;
+    }
+}
+
 .skeleton-loading.square > .skeleton-details > .skeleton-effect.title {
     height: 14px;
 }
@@ -78,6 +98,13 @@
     width: 40%;
     height: 13px;
     border-radius: 4px;
+}
+
+@supports (corner-shape: squircle) {
+    .skeleton-loading > .skeleton-details > .skeleton-effect.subtitle {
+        border-radius: 8px;
+        corner-shape: squircle;
+    }
 }
 
 .skeleton-loading.square > .skeleton-details > .skeleton-effect.subtitle {

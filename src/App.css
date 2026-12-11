@@ -648,6 +648,10 @@ body.lockscroll {
     margin-top: -8px;
 }
 
+.home-page:has(> .empty) {
+    margin-top: 0;
+}
+
 .search-results-page {
     margin-top: -4px;
 }
