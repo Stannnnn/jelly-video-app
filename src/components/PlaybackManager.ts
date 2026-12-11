@@ -104,6 +104,11 @@ export type PlaybackManagerProps = {
     clearOnLogout?: boolean
 }
 
+type EpisodeTrackPreferences = {
+    subtitle?: SubtitleTrack | null
+    audio?: AudioTrack | null
+}
+
 export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackManagerProps) => {
     const api = useJellyfinContext()
     const { markAsPlayed, markAsUnplayed, markAsProgress } = useWatchedState()
@@ -209,6 +214,14 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         isLoading?: boolean
         matched?: boolean
     }>({})
+    const episodeTrackPreferencesRef = useRef<EpisodeTrackPreferences | undefined>(undefined)
+    const rememberSubtitleTrackRef = useRef(rememberSubtitleTrack)
+    const rememberAudioTrackRef = useRef(rememberAudioTrack)
+
+    useEffect(() => {
+        rememberSubtitleTrackRef.current = rememberSubtitleTrack
+        rememberAudioTrackRef.current = rememberAudioTrack
+    }, [rememberAudioTrack, rememberSubtitleTrack])
 
     const [volume, setVolume] = useState(() => {
         const savedVolume = localStorage.getItem('volume')
@@ -277,6 +290,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
 
     const [currentTrack, setCurrentTrack] = useState<MediaItem | undefined>(undefined)
     const [currentMediaSourceId, setCurrentMediaSourceId] = useState<string | undefined>(undefined)
+    const currentTrackRef = useRef<MediaItem | undefined>(undefined)
+
     const [playParentId, setPlayParentId] = useState<string | undefined>(undefined)
 
     // Helper function to report playback stopped, avoiding duplicate reports
@@ -506,35 +521,54 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                             }
 
                             // Restore saved track selections
-                            const externalSubtitles = getExternalSubtitles(currentTrack)
+                            const currentTrackSnapshot = currentTrackRef.current
+                            const externalSubtitles = getExternalSubtitles(currentTrackSnapshot)
 
                             if (
                                 subs.filter(s => s.external).length === externalSubtitles.length &&
+                                tracklistRef.current.isLoading &&
                                 !tracklistRef.current.restored &&
                                 (subs.length > 0 || audio.length > 0)
                             ) {
                                 tracklistRef.current.restored = true
 
+                                const inheritedPreferences = episodeTrackPreferencesRef.current
                                 const savedSubtitleJson = localStorage.getItem('last_track_subtitle')
                                 const savedAudioTrackJson = localStorage.getItem('last_track_audio')
 
-                                if (subs.length > 0 && savedSubtitleJson && rememberSubtitleTrack) {
+                                if (
+                                    subs.length > 0 &&
+                                    rememberSubtitleTrackRef.current &&
+                                    (inheritedPreferences?.subtitle !== undefined || savedSubtitleJson)
+                                ) {
                                     try {
-                                        const savedSubtitle = JSON.parse(savedSubtitleJson)
+                                        const savedSubtitle =
+                                            savedSubtitleJson
+                                                ? JSON.parse(savedSubtitleJson)
+                                                : inheritedPreferences?.subtitle
                                         let matchingSub
 
                                         // If trackId matches exactly, use the saved subtitleTrackId directly
-                                        if (savedSubtitle.trackId === currentTrack?.Id) {
+                                        if (
+                                            savedSubtitle &&
+                                            'trackId' in savedSubtitle &&
+                                            savedSubtitle.trackId === currentTrackSnapshot?.Id
+                                        ) {
                                             matchingSub = subs.find((t: any) => t.id === savedSubtitle.subtitleTrackId)
-                                        } else {
+                                        } else if (savedSubtitle) {
                                             // Otherwise, try to find a matching subtitle by language/title
-                                            matchingSub = subs.find(
-                                                (t: any) =>
-                                                    t.lang === savedSubtitle.lang || t.title === savedSubtitle.title
-                                            )
+                                            matchingSub = savedSubtitle.title
+                                                ? subs.find(
+                                                      (t: any) =>
+                                                          t.title === savedSubtitle.title &&
+                                                          (!savedSubtitle.lang || t.lang === savedSubtitle.lang)
+                                                  )
+                                                : subs.find((t: any) => t.lang === savedSubtitle.lang)
                                         }
 
-                                        if (matchingSub) {
+                                        if (inheritedPreferences?.subtitle === null) {
+                                            command('set', ['sid', 'no']).catch(console.error)
+                                        } else if (matchingSub) {
                                             tracklistRef.current.matched = true
                                             // console.log(
                                             //     `[MPV] Restoring subtitle track: ${matchingSub.id}`,
@@ -547,22 +581,36 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                     }
                                 }
 
-                                if (audio.length > 0 && savedAudioTrackJson && rememberAudioTrack) {
+                                if (
+                                    audio.length > 0 &&
+                                    rememberAudioTrackRef.current &&
+                                    (inheritedPreferences?.audio !== undefined || savedAudioTrackJson)
+                                ) {
                                     try {
-                                        const savedAudioTrack = JSON.parse(savedAudioTrackJson)
+                                        const savedAudioTrack =
+                                            savedAudioTrackJson
+                                                ? JSON.parse(savedAudioTrackJson)
+                                                : inheritedPreferences?.audio
                                         let matchingAudio
 
                                         // If trackId matches exactly, use the saved audioTrackId directly
-                                        if (savedAudioTrack.trackId === currentTrack?.Id) {
+                                        if (
+                                            savedAudioTrack &&
+                                            'trackId' in savedAudioTrack &&
+                                            savedAudioTrack.trackId === currentTrackSnapshot?.Id
+                                        ) {
                                             matchingAudio = audio.find(
                                                 (t: any) => t.id === savedAudioTrack.audioTrackId
                                             )
-                                        } else {
+                                        } else if (savedAudioTrack) {
                                             // Otherwise, try to find a matching audio track by language/title
-                                            matchingAudio = audio.find(
-                                                (t: any) =>
-                                                    t.lang === savedAudioTrack.lang || t.title === savedAudioTrack.title
-                                            )
+                                            matchingAudio = savedAudioTrack.title
+                                                ? audio.find(
+                                                      (t: any) =>
+                                                          t.title === savedAudioTrack.title &&
+                                                          (!savedAudioTrack.lang || t.lang === savedAudioTrack.lang)
+                                                  )
+                                                : audio.find((t: any) => t.lang === savedAudioTrack.lang)
                                         }
 
                                         if (matchingAudio) {
@@ -576,6 +624,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                         console.error('[MPV] Failed to parse saved audio track:', e)
                                     }
                                 }
+
+                                episodeTrackPreferencesRef.current = undefined
                             }
                         }
                         break
@@ -699,7 +749,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 unlisten()
             }
         }
-    }, [currentAudioTrackId, currentSubtitleId, currentTrack, isInitialized, rememberAudioTrack, rememberSubtitleTrack])
+    }, [isInitialized])
 
     // Report playback progress to Jellyfin
     useEffect(() => {
@@ -769,9 +819,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                     await setProperty('start', `+0`)
                 }
 
-                await command('loadfile', [videoUrl, 'replace'])
-
                 tracklistRef.current.isLoading = true
+                await command('loadfile', [videoUrl, 'replace'])
 
                 // Add external subtitle streams
                 if (track.MediaStreams && Array.isArray(track.MediaStreams)) {
@@ -791,7 +840,11 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                         }
                     }
 
-                    if (externalSubtitles.length > 0 && !tracklistRef.current.matched) {
+                    if (
+                        externalSubtitles.length > 0 &&
+                        !tracklistRef.current.matched &&
+                        episodeTrackPreferencesRef.current === undefined
+                    ) {
                         if (tracklistRef.current.firstSid !== undefined) {
                             await command('set', ['sid', tracklistRef.current.firstSid])
                         } else {
@@ -1279,6 +1332,27 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         // Playback controls
         togglePlayPause,
         playTrack: async (track: MediaItem, mediaSourceId?: string, playParentId?: string) => {
+            currentTrackRef.current = track
+
+            const isEpisodeTransition =
+                currentTrack?.Type === 'Episode' && track.Type === 'Episode'
+
+            episodeTrackPreferencesRef.current = isEpisodeTransition
+                ? {
+                      ...(rememberSubtitleTrack
+                          ? {
+                                subtitle:
+                                    subtitleTracks.find(track => track.id === currentSubtitleId) ?? null,
+                            }
+                          : {}),
+                      ...(rememberAudioTrack
+                          ? {
+                                audio: audioTracks.find(track => track.id === currentAudioTrackId) ?? null,
+                            }
+                          : {}),
+                  }
+                : undefined
+
             await clearCurrentTrack(false)
             setUserInteracted(true)
             setCurrentTrack(track)
