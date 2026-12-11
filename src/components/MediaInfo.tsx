@@ -25,6 +25,7 @@ import { useFavorites } from '../hooks/useFavorites'
 import { useJellyfinSortedVideoSources } from '../hooks/useJellyfinSortedVideoSources'
 import { usePlaylists } from '../hooks/usePlaylists'
 import { useWatchedState } from '../hooks/useWatchedState'
+import { formatDuration } from '../utils/formatDuration'
 import { formatDurationReadable } from '../utils/formatDurationReadable'
 import { getVideoQuality } from '../utils/getVideoQuality'
 import { InlineLoader } from './InlineLoader'
@@ -424,6 +425,10 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
     const progressbarPercentage = item.UserData?.Played ? 100 : playedPercentage
 
     const shouldShowResume = playedPercentage >= minResumePercentage && playedPercentage <= maxResumePercentage
+    const resumeLabel =
+        item.Type === BaseItemKind.Movie && item.UserData?.PlaybackPositionTicks
+            ? `Resume ${formatDuration(item.UserData.PlaybackPositionTicks)}`
+            : 'Resume'
 
     return (
         <div className="media-info">
@@ -541,7 +546,7 @@ export const MediaInfo = ({ item, playParentId }: { item: MediaItem; playParentI
                                                 '0'
                                             )} E${String(nextEpisode.episodeNumber || 0).padStart(2, '0')}`
                                           : shouldShowResume
-                                            ? 'Resume'
+                                            ? resumeLabel
                                             : 'Play'}
                                 </div>
                             </div>
