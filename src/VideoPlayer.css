@@ -201,6 +201,25 @@ body:has(.video-app > .video-container) {
     transform: translateY(24px);
 }
 
+/* Hide next episode and intro skipper overlays when menu is open */
+.video-app
+    > .video-container
+    > .video-controls.visible:has(> .controls > .secondary > .actions > .video-menu > .menu-toggle.active)
+    ~ .next-episode-overlay.visible {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+}
+
+.video-app
+    > .video-container
+    > .video-controls.visible:has(> .controls > .secondary > .actions > .video-menu > .menu-toggle.active)
+    ~ .intro-skip-overlay.visible {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+}
+
 .video-app > .video-container > .video-controls:has(.controls-btn.menu-toggle.active) .progress-preview.active {
     display: none;
 }
@@ -310,7 +329,7 @@ body:has(.video-app > .video-container) {
 
 .video-app > .video-container > .video-controls > .progress > .progress-container > .progress-preview {
     position: absolute;
-    bottom: 12px;
+    bottom: 16px;
     transform: translateX(-50%);
     pointer-events: none;
     display: flex;
@@ -404,6 +423,18 @@ body:has(.video-app > .video-container) {
     padding: 5px 10px;
     border-radius: 20px;
     background-color: rgba(255, 255, 255, 0.12);
+    transition: background-color 0.2s ease-out;
+}
+
+/* Increase contrast when next episode overlay is visible */
+.video-app
+    > .video-container:has(> .next-episode-overlay.visible)
+    > .video-controls
+    > .progress
+    > .progress-container
+    > .progress-preview
+    > .preview-time {
+    background-color: rgba(43, 43, 43, 0.72);
 }
 
 .video-app > .video-container > .video-controls > .controls {
@@ -649,7 +680,7 @@ body:has(.video-app > .video-container) {
 .video-app > .video-container > .video-controls > .controls > .secondary > .actions > .video-menu > .menu-container {
     position: absolute;
     z-index: 1;
-    bottom: 60px;
+    bottom: 64px;
     right: -38px;
     overflow: hidden;
     white-space: nowrap;
@@ -1041,24 +1072,16 @@ body:has(.video-app > .video-container) {
     color-scheme: dark;
 }
 
-/* Skip Intro Overlay */
+/* Skip Intro Overlay
 .video-app > .video-container.fullscreen > .intro-skip-overlay {
-    right: 72px;
-    bottom: 90px;
+    bottom: 94px;
 }
-
-.video-app > .video-container > .video-controls.hidden ~ .intro-skip-overlay.visible {
-    transform: translateY(0);
-}
-
-.video-app > .video-container > .video-controls.visible ~ .intro-skip-overlay.visible {
-    transform: translateY(-20px);
-}
+*/
 
 .video-app > .video-container > .intro-skip-overlay {
     position: absolute;
-    right: 52px;
-    bottom: 78px;
+    right: 16px;
+    bottom: 94px;
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);
@@ -1074,6 +1097,13 @@ body:has(.video-app > .video-container) {
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
+}
+
+/* Hide intro skipper when next episode overlay is already visible */
+.video-app > .video-container > .next-episode-overlay.visible ~ .intro-skip-overlay.visible {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
 }
 
 .video-app > .video-container > .intro-skip-overlay > .intro-skip-button {
@@ -1097,5 +1127,5 @@ body:has(.video-app > .video-container) {
 }
 
 .video-app > .video-container > .intro-skip-overlay > .intro-skip-button:hover {
-    background-color: rgba(255, 255, 255, 0.68);
+    background-color: rgba(255, 255, 255, 0.72);
 }
