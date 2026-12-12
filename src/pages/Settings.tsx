@@ -11,7 +11,7 @@ import {
     SyncIcon,
 } from '@primer/octicons-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { open } from '@tauri-apps/plugin-shell'
 import { useCallback, useEffect, useState } from 'react'
@@ -62,6 +62,8 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
     const navigate = useNavigate()
     const api = useJellyfinContext()
     const [subtitleLanguages, setSubtitleLanguages] = useState(commonSubtitleLanguages)
+    const [scrollbarPreferenceError, setScrollbarPreferenceError] = useState<string | null>(null)
+    const supportsFluentScrollbars = isTauri() && /Windows/i.test(navigator.userAgent)
     const audioStorage = useAudioStorageContext()
     const {
         autoplayNextEpisode,
@@ -98,6 +100,8 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
         setAlwaysEnableSubtitles,
         preferredSubtitleLanguage,
         setPreferredSubtitleLanguage,
+        enableFluentScrollbars,
+        setEnableFluentScrollbars,
         reloadMpv,
         showMpvConfig,
         setShowMpvConfig,
@@ -418,6 +422,39 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                         </div>
                     </div>
                 </div>
+                {supportsFluentScrollbars && (
+                    <div className="inner row">
+                        <div className="container">
+                            <div className="desc">
+                                <div className="subtitle">Scrollbars</div>
+                                <div className="subdesc">
+                                    Enable fluent overlay scrollbars, requires an app restart to take effect
+                                </div>
+                                {scrollbarPreferenceError && (
+                                    <div className="subdesc" role="alert">
+                                        {scrollbarPreferenceError}
+                                    </div>
+                                )}
+                            </div>
+                            <div className="option">
+                                <label className="switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={enableFluentScrollbars}
+                                        onChange={event => {
+                                            setScrollbarPreferenceError(null)
+                                            setEnableFluentScrollbars(event.target.checked).catch(error => {
+                                                console.error('Failed to save Fluent scrollbar preference:', error)
+                                                setScrollbarPreferenceError('Could not save this preference')
+                                            })
+                                        }}
+                                    ></input>
+                                    <span className="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="section player ui">

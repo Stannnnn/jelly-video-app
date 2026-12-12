@@ -1,9 +1,30 @@
 mod storage;
+#[cfg(target_os = "windows")]
+use std::path::PathBuf;
 use tauri::{Manager, PhysicalSize, Size};
 use tauri_plugin_window_state::StateFlags;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+
+    #[cfg(target_os = "windows")]
+    {
+        if let Some(app_data_root) = std::env::var_os("APPDATA").map(PathBuf::from) {
+            let app_data_dir = app_data_root.join(&context.config().identifier);
+            let scrollbar_style = if storage::load_fluent_scrollbars_enabled(&app_data_dir) {
+                tauri::utils::config::ScrollBarStyle::FluentOverlay
+            } else {
+                tauri::utils::config::ScrollBarStyle::Default
+            };
+            for window in &mut context.config_mut().app.windows {
+                window.scroll_bar_style = scrollbar_style.clone();
+            }
+        } else {
+            eprintln!("APPDATA is unavailable; using the default scrollbar style");
+        }
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::new().with_state_flags(StateFlags::all() & !StateFlags::VISIBLE).build())
         .plugin(tauri_plugin_libmpv::init())
@@ -54,10 +75,12 @@ pub fn run() {
             storage::storage_get_stats,
             storage::storage_abort_downloads,
             storage::get_storage_path,
+            storage::get_fluent_scrollbars_enabled,
+            storage::set_fluent_scrollbars_enabled,
             storage::mpv_config_read,
             storage::mpv_config_write,
             storage::mpv_config_path,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

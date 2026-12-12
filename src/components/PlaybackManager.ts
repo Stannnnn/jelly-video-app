@@ -143,6 +143,28 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         [rememberSubtitleTrack]
     )
 
+    const [enableFluentScrollbars, setEnableFluentScrollbarsState] = useState(
+        localStorage.getItem('enableFluentScrollbars') === 'on'
+    )
+    useEffect(() => {
+        if (!isTauri()) return
+
+        invoke<boolean>('get_fluent_scrollbars_enabled')
+            .then(enabled => {
+                setEnableFluentScrollbarsState(enabled)
+                localStorage.setItem('enableFluentScrollbars', enabled ? 'on' : 'off')
+            })
+            .catch(error => console.error('Failed to load Fluent scrollbar preference:', error))
+    }, [])
+
+    const setEnableFluentScrollbars = useCallback(async (enabled: boolean) => {
+        if (isTauri()) {
+            await invoke('set_fluent_scrollbars_enabled', { enabled })
+        }
+        localStorage.setItem('enableFluentScrollbars', enabled ? 'on' : 'off')
+        setEnableFluentScrollbarsState(enabled)
+    }, [])
+
     const [alwaysEnableSubtitles, setAlwaysEnableSubtitles] = useState(
         localStorage.getItem('alwaysEnableSubtitles') === 'on'
     )
@@ -573,10 +595,9 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                     (inheritedPreferences?.subtitle !== undefined || savedSubtitleJson)
                                 ) {
                                     try {
-                                        const savedSubtitle =
-                                            savedSubtitleJson
-                                                ? JSON.parse(savedSubtitleJson)
-                                                : inheritedPreferences?.subtitle
+                                        const savedSubtitle = savedSubtitleJson
+                                            ? JSON.parse(savedSubtitleJson)
+                                            : inheritedPreferences?.subtitle
                                         let matchingSub
 
                                         // If trackId matches exactly, use the saved subtitleTrackId directly
@@ -615,11 +636,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                     }
                                 }
 
-                                if (
-                                    subs.length > 0 &&
-                                    alwaysEnableSubtitlesRef.current &&
-                                    !subtitleSelectionHandled
-                                ) {
+                                if (subs.length > 0 && alwaysEnableSubtitlesRef.current && !subtitleSelectionHandled) {
                                     const preferredCodes = preferredSubtitleLanguageRef.current
                                         .toLowerCase()
                                         .split('|')
@@ -643,10 +660,9 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                     (inheritedPreferences?.audio !== undefined || savedAudioTrackJson)
                                 ) {
                                     try {
-                                        const savedAudioTrack =
-                                            savedAudioTrackJson
-                                                ? JSON.parse(savedAudioTrackJson)
-                                                : inheritedPreferences?.audio
+                                        const savedAudioTrack = savedAudioTrackJson
+                                            ? JSON.parse(savedAudioTrackJson)
+                                            : inheritedPreferences?.audio
                                         let matchingAudio
 
                                         // If trackId matches exactly, use the saved audioTrackId directly
@@ -1393,8 +1409,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         playTrack: async (track: MediaItem, mediaSourceId?: string, playParentId?: string) => {
             currentTrackRef.current = track
 
-            const isEpisodeTransition =
-                currentTrack?.Type === 'Episode' && track.Type === 'Episode'
+            const isEpisodeTransition = currentTrack?.Type === 'Episode' && track.Type === 'Episode'
             const forceComplete = isEpisodeTransition && forceCompleteNextEpisodeRef.current
             forceCompleteNextEpisodeRef.current = false
 
@@ -1402,8 +1417,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 ? {
                       ...(rememberSubtitleTrack
                           ? {
-                                subtitle:
-                                    subtitleTracks.find(track => track.id === currentSubtitleId) ?? null,
+                                subtitle: subtitleTracks.find(track => track.id === currentSubtitleId) ?? null,
                             }
                           : {}),
                       ...(rememberAudioTrack
@@ -1486,6 +1500,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         setAlwaysEnableSubtitles,
         preferredSubtitleLanguage,
         setPreferredSubtitleLanguage,
+        enableFluentScrollbars,
+        setEnableFluentScrollbars,
         rememberAudioTrack,
         setRememberAudioTrack,
 

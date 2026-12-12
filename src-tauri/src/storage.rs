@@ -1,12 +1,48 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, State, Emitter};
 use futures_util::StreamExt;
 use tokio::io::AsyncWriteExt;
 use tokio_util::sync::CancellationToken;
+
+const FLUENT_SCROLLBAR_PREFERENCE_FILE: &str = "fluent-scrollbar-preference.json";
+
+pub fn load_fluent_scrollbars_enabled(app_data_dir: &Path) -> bool {
+    let preference_path = app_data_dir.join(FLUENT_SCROLLBAR_PREFERENCE_FILE);
+
+    match fs::read_to_string(preference_path) {
+        Ok(contents) => match serde_json::from_str::<bool>(&contents) {
+            Ok(enabled) => enabled,
+            Err(error) => {
+                eprintln!("Failed to parse Fluent scrollbar preference; defaulting to disabled: {error}");
+                false
+            }
+        },
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            eprintln!("Failed to read Fluent scrollbar preference; defaulting to disabled: {error}");
+            false
+        }
+    }
+}
+
+#[tauri::command]
+pub fn get_fluent_scrollbars_enabled(app: AppHandle) -> Result<bool, String> {
+    let app_data_dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    Ok(load_fluent_scrollbars_enabled(&app_data_dir))
+}
+
+#[tauri::command]
+pub fn set_fluent_scrollbars_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let app_data_dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    fs::create_dir_all(&app_data_dir).map_err(|error| error.to_string())?;
+    let preference_path = app_data_dir.join(FLUENT_SCROLLBAR_PREFERENCE_FILE);
+    let contents = serde_json::to_string(&enabled).map_err(|error| error.to_string())?;
+    fs::write(preference_path, contents).map_err(|error| error.to_string())
+}
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]

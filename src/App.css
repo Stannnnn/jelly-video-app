@@ -555,6 +555,7 @@ body.lockscroll {
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    max-width: 100%;
 }
 
 .main > .main_header > .secondary > .sorting.links > .filter > .responsive-icon {
@@ -568,6 +569,7 @@ body.lockscroll {
     cursor: pointer;
     padding: 6px 8px;
     padding-right: 24px;
+    max-width: 100%;
 }
 
 .main > .main_header > .secondary > .sorting > .filter > .icon {
