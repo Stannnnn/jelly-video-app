@@ -271,6 +271,86 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                 </div>
             </div>
 
+            <div className="section misc ui">
+                <div className="title">Interface</div>
+                <div className="inner row">
+                    <div className="container">
+                        <div className="desc">
+                            <div className="subtitle">Merged layout</div>
+                            <div className="subdesc">Combine continue watching and next up sections</div>
+                        </div>
+                        <div className="option">
+                            <label className="switch">
+                                <input
+                                    type="checkbox"
+                                    checked={combineHomeSections}
+                                    onChange={e => setCombineHomeSections(e.target.checked)}
+                                ></input>
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div className="inner row">
+                    <div className="container">
+                        <div className="desc">
+                            <div className="subtitle">Filters</div>
+                            <div className="subdesc">Remember selected filters for a consistent experience</div>
+                        </div>
+                        <div className="option">
+                            <label className="switch">
+                                <input
+                                    type="checkbox"
+                                    checked={rememberFilters}
+                                    onChange={e => setRememberFilters(e.target.checked)}
+                                ></input>
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div className="inner row">
+                    <div className="container">
+                        <div className="desc">
+                            <div className="subtitle">Libraries</div>
+                            <div className="subdesc">Enable split library view to browse individual libraries</div>
+                        </div>
+                        <div className="option">
+                            <label className="switch">
+                                <input
+                                    type="checkbox"
+                                    checked={enableLibraries}
+                                    onChange={e => setEnableLibraries(e.target.checked)}
+                                ></input>
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div className="inner row">
+                    <div className="container">
+                        <div className="desc">
+                            <div className="subtitle">Playlists</div>
+                            <div className="subdesc">
+                                {enableLibraries
+                                    ? 'Playlists in your library? Enable for seamless functionality'
+                                    : 'Enable playlist view and functionality'}
+                            </div>
+                        </div>
+                        <div className="option">
+                            <label className="switch">
+                                <input
+                                    type="checkbox"
+                                    checked={enablePlaylists}
+                                    onChange={e => setEnablePlaylists(e.target.checked)}
+                                ></input>
+                                <span className="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div className="section player ui">
                 <div className="title">Player</div>
                 {/*
@@ -680,86 +760,6 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                 </div>
             </div>
 
-            <div className="section misc ui">
-                <div className="title">Interface</div>
-                <div className="inner row">
-                    <div className="container">
-                        <div className="desc">
-                            <div className="subtitle">Home layout</div>
-                            <div className="subdesc">Combine continue watching and next up sections</div>
-                        </div>
-                        <div className="option">
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={combineHomeSections}
-                                    onChange={e => setCombineHomeSections(e.target.checked)}
-                                ></input>
-                                <span className="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div className="inner row">
-                    <div className="container">
-                        <div className="desc">
-                            <div className="subtitle">Filters</div>
-                            <div className="subdesc">Remember selected filters for a consistent experience</div>
-                        </div>
-                        <div className="option">
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={rememberFilters}
-                                    onChange={e => setRememberFilters(e.target.checked)}
-                                ></input>
-                                <span className="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div className="inner row">
-                    <div className="container">
-                        <div className="desc">
-                            <div className="subtitle">Libraries</div>
-                            <div className="subdesc">Enable split library view to browse individual libraries</div>
-                        </div>
-                        <div className="option">
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={enableLibraries}
-                                    onChange={e => setEnableLibraries(e.target.checked)}
-                                ></input>
-                                <span className="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div className="inner row">
-                    <div className="container">
-                        <div className="desc">
-                            <div className="subtitle">Playlists</div>
-                            <div className="subdesc">
-                                {enableLibraries
-                                    ? 'Playlists in your library? Enable for seamless functionality'
-                                    : 'Enable playlist view and functionality'}
-                            </div>
-                        </div>
-                        <div className="option">
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={enablePlaylists}
-                                    onChange={e => setEnablePlaylists(e.target.checked)}
-                                ></input>
-                                <span className="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div className="section mpv-config ui">
                 <div className="title">MPV Configuration - Experimental</div>
                 <div className="inner row">
@@ -929,73 +929,6 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
             </div>
             */}
 
-            <div className="section shortcuts">
-                <div className="title">Shortcuts</div>
-                <div className="desc">
-                    <div className="subtitle">Available shortcuts for the interface</div>
-                    <div className="keys">
-                        <div className="container">
-                            <div className="key">Ctrl</div> <div className="key">K</div> to quick search
-                        </div>
-                        <div className="container">
-                            <div className="key">ESC</div> to clear search input
-                        </div>
-                        <div className="container">
-                            <div className="key">F11</div> to toggle borderless fullscreen
-                        </div>
-                        <div className="container">
-                            <div className="key">ESC</div> to exit borderless fullscreen
-                        </div>
-                    </div>
-                </div>
-                <div className="desc last">
-                    <div className="subtitle">Available shortcuts in the video player</div>
-                    <div className="keys">
-                        <div className="container">
-                            <div className="key">
-                                <ArrowLeftIcon size={14} />
-                            </div>{' '}
-                            <div className="key">
-                                <ArrowRightIcon size={14} />
-                            </div>{' '}
-                            to skip back or forward by{' '}
-                            {seekBackIncrement === seekForwardIncrement
-                                ? seekBackIncrement
-                                : `${seekBackIncrement} / ${seekForwardIncrement}`}{' '}
-                            seconds
-                        </div>
-                        <div className="container">
-                            <div className="key">J</div> <div className="key">L</div> to skip back or forward by{' '}
-                            {seekBackIncrement === seekForwardIncrement
-                                ? seekBackIncrement * 2
-                                : `${seekBackIncrement * 2} / ${seekForwardIncrement * 2}`}{' '}
-                            seconds
-                        </div>
-                        <div className="container">
-                            <div className="key">
-                                <ArrowUpIcon size={14} />
-                            </div>{' '}
-                            <div className="key">
-                                <ArrowDownIcon size={14} />
-                            </div>{' '}
-                            to adjust volume by 5%
-                        </div>
-                        <div className="container">
-                            <div className="key">Space</div> <div className="key">K</div> to pause or unpause
-                        </div>
-                        <div className="container">
-                            <div className="key">M</div> to mute or unmute
-                        </div>
-                        <div className="container">
-                            <div className="key">F</div> to toggle fullscreen
-                        </div>
-                        <div className="container">
-                            <div className="key">ESC</div> to exit fullscreen
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div className="section updates">
                 <div className="title">Updates</div>
                 <div className="inner row">
@@ -1075,6 +1008,73 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                         ) : null}
                     </div>
                 )}
+            </div>
+
+            <div className="section shortcuts">
+                <div className="title">Shortcuts</div>
+                <div className="desc">
+                    <div className="subtitle">Available shortcuts for the interface</div>
+                    <div className="keys">
+                        <div className="container">
+                            <div className="key">Ctrl</div> <div className="key">K</div> to quick search
+                        </div>
+                        <div className="container">
+                            <div className="key">ESC</div> to clear search input
+                        </div>
+                        <div className="container">
+                            <div className="key">F11</div> to toggle borderless fullscreen
+                        </div>
+                        <div className="container">
+                            <div className="key">ESC</div> to exit borderless fullscreen
+                        </div>
+                    </div>
+                </div>
+                <div className="desc last">
+                    <div className="subtitle">Available shortcuts in the video player</div>
+                    <div className="keys">
+                        <div className="container">
+                            <div className="key">
+                                <ArrowLeftIcon size={14} />
+                            </div>{' '}
+                            <div className="key">
+                                <ArrowRightIcon size={14} />
+                            </div>{' '}
+                            to skip back or forward by{' '}
+                            {seekBackIncrement === seekForwardIncrement
+                                ? seekBackIncrement
+                                : `${seekBackIncrement} / ${seekForwardIncrement}`}{' '}
+                            seconds
+                        </div>
+                        <div className="container">
+                            <div className="key">J</div> <div className="key">L</div> to skip back or forward by{' '}
+                            {seekBackIncrement === seekForwardIncrement
+                                ? seekBackIncrement * 2
+                                : `${seekBackIncrement * 2} / ${seekForwardIncrement * 2}`}{' '}
+                            seconds
+                        </div>
+                        <div className="container">
+                            <div className="key">
+                                <ArrowUpIcon size={14} />
+                            </div>{' '}
+                            <div className="key">
+                                <ArrowDownIcon size={14} />
+                            </div>{' '}
+                            to adjust volume by 5%
+                        </div>
+                        <div className="container">
+                            <div className="key">Space</div> <div className="key">K</div> to pause or unpause
+                        </div>
+                        <div className="container">
+                            <div className="key">M</div> to mute or unmute
+                        </div>
+                        <div className="container">
+                            <div className="key">F</div> to toggle fullscreen
+                        </div>
+                        <div className="container">
+                            <div className="key">ESC</div> to exit fullscreen
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div className="section about">

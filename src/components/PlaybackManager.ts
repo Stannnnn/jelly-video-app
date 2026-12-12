@@ -127,7 +127,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     useEffect(() => localStorage.setItem('rememberFilters', rememberFilters ? 'on' : 'off'), [rememberFilters])
 
     const [combineHomeSections, setCombineHomeSections] = useState(
-        localStorage.getItem('combineHomeSections') === 'on'
+        localStorage.getItem('combineHomeSections') !== 'off'
     )
     useEffect(
         () => localStorage.setItem('combineHomeSections', combineHomeSections ? 'on' : 'off'),
