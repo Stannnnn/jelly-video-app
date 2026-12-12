@@ -27,7 +27,6 @@ import { useJellyfinMediaItem } from './hooks/Jellyfin/useJellyfinMediaItem'
 import { useJellyfinSequentialNextEpisode } from './hooks/Jellyfin/useJellyfinSequentialNextEpisode'
 import { useDisplayTitle } from './hooks/useDisplayTitle'
 import { useJellyfinSortedVideoSources } from './hooks/useJellyfinSortedVideoSources'
-import { useWatchedState } from './hooks/useWatchedState'
 import { getVideoQuality } from './utils/getVideoQuality'
 import './VideoPlayer.css'
 
@@ -88,7 +87,6 @@ export const VideoPlayer = ({
 }) => {
     const api = useJellyfinContext()
     const navigate = useNavigate()
-    const { markAsPlayed } = useWatchedState()
     const {
         isPaused,
         timePos,
@@ -108,6 +106,7 @@ export const VideoPlayer = ({
         isFullscreen,
         showMenu,
         togglePlayPause,
+        setForceCompleteNextEpisode,
         currentTrack,
         currentMediaSourceId,
         clearCurrentTrack,
@@ -417,7 +416,7 @@ export const VideoPlayer = ({
                 const shouldAutoplay = parentItems.length > 0 ? autoplayNextTitle : autoplayNextEpisode
                 if (shouldAutoplay) {
                     cancelNextEpisodeCountdown()
-                    markAsPlayed(currentTrack, parentId).catch(console.error)
+                    setForceCompleteNextEpisode(true)
                     navigate(nextAutoplayUrl, { replace: true })
                 }
             }
@@ -496,6 +495,7 @@ export const VideoPlayer = ({
         nextEpisodeCountdown,
         startNextEpisodeCountdown,
         navigate,
+        setForceCompleteNextEpisode,
         cancelNextEpisodeCountdown,
         userCanceledCountdownRef,
     ])
@@ -630,6 +630,7 @@ export const VideoPlayer = ({
 
         if (shouldAutoplay && nextAutoplayUrl) {
             cancelNextEpisodeCountdown()
+            setForceCompleteNextEpisode(true)
             navigate(nextAutoplayUrl, { replace: true })
         }
     }, [
@@ -642,6 +643,7 @@ export const VideoPlayer = ({
         nextAutoplayUrl,
         parentItems,
         navigate,
+        setForceCompleteNextEpisode,
         cancelNextEpisodeCountdown,
     ])
 
@@ -1430,7 +1432,7 @@ export const VideoPlayer = ({
                 onPlayNow={() => {
                     if (nextAutoplayUrl) {
                         cancelNextEpisodeCountdown()
-                        if (currentTrack) markAsPlayed(currentTrack, parentId).catch(console.error)
+                        setForceCompleteNextEpisode(true)
                         navigate(nextAutoplayUrl, { replace: true })
                     }
                 }}

@@ -64,7 +64,7 @@
 }
 
 .next-episode-overlay > .next-episode-container > .next-episode-button > .title {
-    margin-right: 4px;
+    margin-right: 6px;
 }
 
 .next-episode-overlay > .next-episode-container > .next-episode-button > .countdown {
@@ -81,7 +81,7 @@
     padding: 10px 24px;
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    background-color: rgba(62, 62, 62, 0.92);
+    background-color: rgba(54, 54, 54, 0.92);
     transition: background-color 0.2s ease-out;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .next-episode-overlay > .next-episode-container > .credits-button:hover {
-    background-color: rgba(68, 68, 68, 0.72);
+    background-color: rgba(54, 54, 54, 0.72);
 }
 
 .next-episode-overlay > .next-episode-container > .credits-button > .title {

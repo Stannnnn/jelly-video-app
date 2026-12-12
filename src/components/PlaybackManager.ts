@@ -215,6 +215,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         matched?: boolean
     }>({})
     const episodeTrackPreferencesRef = useRef<EpisodeTrackPreferences | undefined>(undefined)
+    const forceCompleteNextEpisodeRef = useRef(false)
     const rememberSubtitleTrackRef = useRef(rememberSubtitleTrack)
     const rememberAudioTrackRef = useRef(rememberAudioTrack)
 
@@ -296,7 +297,13 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
 
     // Helper function to report playback stopped, avoiding duplicate reports
     const reportTrackStopped = useCallback(
-        async (track: MediaItem | undefined, currentTime: number, signal?: AbortSignal, mediaSourceId?: string) => {
+        async (
+            track: MediaItem | undefined,
+            currentTime: number,
+            signal?: AbortSignal,
+            mediaSourceId?: string,
+            forceComplete = false
+        ) => {
             if (!track || track.Id === lastStoppedTrackIdRef.current) {
                 return
             }
@@ -304,7 +311,9 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             lastStoppedTrackIdRef.current = track.Id
             await api.reportPlaybackStopped(track.Id, currentTime, signal, mediaSourceId)
 
-            if (duration) {
+            if (forceComplete) {
+                await markAsPlayed(track, playParentId)
+            } else if (duration) {
                 // Update cached item with new progress percentage
                 const positionTicks = currentTime * 10000000
                 const playedPercentage = track.RunTimeTicks ? (positionTicks / track.RunTimeTicks) * 100 : 0
@@ -1260,7 +1269,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     }, [cancelNextEpisodeCountdown])
 
     const clearCurrentTrack = useCallback(
-        async (exitFullscreen: boolean = true) => {
+        async (exitFullscreen: boolean = true, forceComplete = false) => {
             if (currentTrack) {
                 // Exit fullscreen only if it was enabled by the app and exitFullscreen is true
                 if (exitFullscreen && isFullscreen && document.fullscreenElement) {
@@ -1273,7 +1282,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 }
 
                 // Report playback stopped to Jellyfin
-                reportTrackStopped(currentTrack, timePos, undefined, currentMediaSourceId)
+                await reportTrackStopped(currentTrack, timePos, undefined, currentMediaSourceId, forceComplete)
 
                 // Stop and clear the video
                 if (isInitialized) {
@@ -1331,11 +1340,16 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
 
         // Playback controls
         togglePlayPause,
+        setForceCompleteNextEpisode: (forceComplete: boolean) => {
+            forceCompleteNextEpisodeRef.current = forceComplete
+        },
         playTrack: async (track: MediaItem, mediaSourceId?: string, playParentId?: string) => {
             currentTrackRef.current = track
 
             const isEpisodeTransition =
                 currentTrack?.Type === 'Episode' && track.Type === 'Episode'
+            const forceComplete = isEpisodeTransition && forceCompleteNextEpisodeRef.current
+            forceCompleteNextEpisodeRef.current = false
 
             episodeTrackPreferencesRef.current = isEpisodeTransition
                 ? {
@@ -1353,7 +1367,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                   }
                 : undefined
 
-            await clearCurrentTrack(false)
+            await clearCurrentTrack(false, forceComplete)
             setUserInteracted(true)
             setCurrentTrack(track)
             setCurrentMediaSourceId(mediaSourceId || track.Id)
