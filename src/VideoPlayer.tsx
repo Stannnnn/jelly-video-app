@@ -910,27 +910,6 @@ export const VideoPlayer = ({
                                         }}
                                         className={`menu-view home ${currentMenuView === 'home' ? 'active' : 'hidden'}`}
                                     >
-                                        {subtitleTracks.length > 0 && (
-                                            <div
-                                                className="menu-item"
-                                                onClick={() => {
-                                                    setCurrentMenuView('subtitles')
-                                                }}
-                                            >
-                                                <div className="text">Subtitles</div>
-                                                <div className="menu-item-right">
-                                                    <div className="menu-item-value">
-                                                        {getSubtitleDisplayName(
-                                                            currentSubtitleId,
-                                                            subtitleTracks,
-                                                            currentTrack
-                                                        )}
-                                                    </div>
-                                                    <ChevronRightIcon size={16} className="icon" />
-                                                </div>
-                                            </div>
-                                        )}
-
                                         {sortedVideoSources.length > 1 && (
                                             <div
                                                 className="menu-item"
@@ -944,6 +923,26 @@ export const VideoPlayer = ({
                                                         {sortedVideoSources.find(s => s.Id === currentMediaSourceId)
                                                             ?.Name ||
                                                             getVideoQuality(currentTrack, true, currentMediaSourceId)}
+                                                    </div>
+                                                    <ChevronRightIcon size={16} className="icon" />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {menuListItems.length > 0 && (
+                                            <div
+                                                className="menu-item"
+                                                onClick={() => {
+                                                    setCurrentMenuView('episodes')
+                                                }}
+                                            >
+                                                <div className="text">{menuListLabel}</div>
+                                                <div className="menu-item-right">
+                                                    <div className="menu-item-value">
+                                                        {parentItems.length > 0 &&
+                                                        currentTrack?.Type !== BaseItemKind.Episode
+                                                            ? currentTrack?.Name || 'Playing'
+                                                            : `S${String(currentTrack?.ParentIndexNumber || 0).padStart(2, '0')} E${String(currentTrack?.IndexNumber || 0).padStart(2, '0')} - ${currentTrack?.Name || 'Untitled'}`}
                                                     </div>
                                                     <ChevronRightIcon size={16} className="icon" />
                                                 </div>
@@ -971,20 +970,21 @@ export const VideoPlayer = ({
                                             </div>
                                         )}
 
-                                        {menuListItems.length > 0 && (
+                                        {subtitleTracks.length > 0 && (
                                             <div
                                                 className="menu-item"
                                                 onClick={() => {
-                                                    setCurrentMenuView('episodes')
+                                                    setCurrentMenuView('subtitles')
                                                 }}
                                             >
-                                                <div className="text">{menuListLabel}</div>
+                                                <div className="text">Subtitles</div>
                                                 <div className="menu-item-right">
                                                     <div className="menu-item-value">
-                                                        {parentItems.length > 0 &&
-                                                        currentTrack?.Type !== BaseItemKind.Episode
-                                                            ? currentTrack?.Name || 'Playing'
-                                                            : `S${String(currentTrack?.ParentIndexNumber || 0).padStart(2, '0')} E${String(currentTrack?.IndexNumber || 0).padStart(2, '0')} - ${currentTrack?.Name || 'Untitled'}`}
+                                                        {getSubtitleDisplayName(
+                                                            currentSubtitleId,
+                                                            subtitleTracks,
+                                                            currentTrack
+                                                        )}
                                                     </div>
                                                     <ChevronRightIcon size={16} className="icon" />
                                                 </div>

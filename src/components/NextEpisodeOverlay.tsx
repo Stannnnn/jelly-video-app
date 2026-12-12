@@ -1,6 +1,5 @@
 import { TriangleFillIcon } from '@primer/octicons-react'
 import { MediaItem } from '../api/jellyfin'
-import { getDisplayTitle } from '../hooks/useDisplayTitle'
 import './NextEpisodeOverlay.css'
 
 interface NextEpisodeOverlayProps {
@@ -18,8 +17,6 @@ export const NextEpisodeOverlay = ({
     onCancel,
     isVisible,
 }: NextEpisodeOverlayProps) => {
-    const displayTitle = getDisplayTitle(nextEpisode)
-
     if (!nextEpisode) return null
 
     return (
