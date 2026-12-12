@@ -1,6 +1,7 @@
 import { Jellyfin } from '@jellyfin/sdk'
 import { CollectionApi } from '@jellyfin/sdk/lib/generated-client/api/collection-api'
 import { LibraryApi } from '@jellyfin/sdk/lib/generated-client/api/library-api'
+import { LocalizationApi } from '@jellyfin/sdk/lib/generated-client/api/localization-api'
 import { PersonApi } from '@jellyfin/sdk/lib/generated-client/api/person-api'
 import { PlaylistApi } from '@jellyfin/sdk/lib/generated-client/api/playlist-api'
 import { SessionApi } from '@jellyfin/sdk/lib/generated-client/api/session-api'
@@ -262,6 +263,12 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
     const fetchUserInfo = async () => {
         const usersApi = new UserApi(api.configuration)
         const response = await usersApi.getUserById({ userId })
+        return response.data
+    }
+
+    const fetchCultures = async () => {
+        const localizationApi = new LocalizationApi(api.configuration)
+        const response = await localizationApi.getCultures()
         return response.data
     }
 
@@ -1009,6 +1016,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         getNextUp,
         getRecentlyAdded,
         fetchUserInfo,
+        fetchCultures,
         fetchClientIp,
         measureLatency,
         fetchServerInfo,

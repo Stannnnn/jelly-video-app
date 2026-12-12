@@ -1,3 +1,4 @@
+import type { CultureDto } from '@jellyfin/sdk/lib/generated-client/models'
 import {
     ArrowDownIcon,
     ArrowLeftIcon,
@@ -26,9 +27,41 @@ import { persister } from '../queryClient'
 import { formatFileSize } from '../utils/formatFileSize'
 import './Settings.css'
 
+const commonSubtitleLanguages = [
+    { code: 'eng|en', name: 'English' },
+    { code: 'spa|es', name: 'Spanish' },
+    { code: 'fra|fre|fr', name: 'French' },
+    { code: 'deu|ger|de', name: 'German' },
+    { code: 'ita|it', name: 'Italian' },
+    { code: 'por|pt', name: 'Portuguese' },
+    { code: 'nld|dut|nl', name: 'Dutch' },
+    { code: 'nor|nob|nno|no', name: 'Norwegian' },
+    { code: 'swe|sv', name: 'Swedish' },
+    { code: 'dan|da', name: 'Danish' },
+    { code: 'fin|fi', name: 'Finnish' },
+    { code: 'pol|pl', name: 'Polish' },
+    { code: 'ces|cze|cs', name: 'Czech' },
+    { code: 'ron|rum|ro', name: 'Romanian' },
+    { code: 'hun|hu', name: 'Hungarian' },
+    { code: 'ell|gre|el', name: 'Greek' },
+    { code: 'tur|tr', name: 'Turkish' },
+    { code: 'rus|ru', name: 'Russian' },
+    { code: 'ukr|uk', name: 'Ukrainian' },
+    { code: 'ara|ar', name: 'Arabic' },
+    { code: 'heb|he', name: 'Hebrew' },
+    { code: 'hin|hi', name: 'Hindi' },
+    { code: 'zho|chi|zh', name: 'Chinese' },
+    { code: 'jpn|ja', name: 'Japanese' },
+    { code: 'kor|ko', name: 'Korean' },
+    { code: 'tha|th', name: 'Thai' },
+    { code: 'vie|vi', name: 'Vietnamese' },
+    { code: 'ind|id', name: 'Indonesian' },
+]
+
 export const Settings = ({ onLogout }: { onLogout: () => void }) => {
     const navigate = useNavigate()
     const api = useJellyfinContext()
+    const [subtitleLanguages, setSubtitleLanguages] = useState(commonSubtitleLanguages)
     const audioStorage = useAudioStorageContext()
     const {
         autoplayNextEpisode,
@@ -61,6 +94,10 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
         setRememberFilters,
         combineHomeSections,
         setCombineHomeSections,
+        alwaysEnableSubtitles,
+        setAlwaysEnableSubtitles,
+        preferredSubtitleLanguage,
+        setPreferredSubtitleLanguage,
         reloadMpv,
         showMpvConfig,
         setShowMpvConfig,
@@ -76,6 +113,38 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
     } = useSidenavContext()
 
     const { theme, toggleTheme } = useThemeContext()
+
+    useEffect(() => {
+        let isCurrent = true
+
+        api.fetchCultures()
+            .then((cultures: CultureDto[]) => {
+                const availableCodes = new Set(
+                    cultures
+                        .flatMap(culture => [
+                            culture.ThreeLetterISOLanguageName,
+                            ...(culture.ThreeLetterISOLanguageNames || []),
+                            culture.TwoLetterISOLanguageName,
+                        ])
+                        .filter((code): code is string => Boolean(code))
+                        .map(code => code.toLowerCase())
+                )
+                const languages = commonSubtitleLanguages.filter(language =>
+                    language.code.split('|').some(code => availableCodes.has(code))
+                )
+
+                if (isCurrent && languages.length > 0) {
+                    setSubtitleLanguages(languages)
+                }
+            })
+            .catch(error => {
+                console.error('Failed to fetch Jellyfin languages; using the curated subtitle language list:', error)
+            })
+
+        return () => {
+            isCurrent = false
+        }
+    }, [api])
 
     const [lastLogin, setLastLogin] = useState<string | null>(null)
     const [clientIp, setClientIp] = useState<string | null>(null)
@@ -610,30 +679,29 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
 
             <div className="section subs ui">
                 <div className="title">Subtitles</div>
-                {/*
+
                 <div className="inner row">
                     <div className="container">
                         <div className="desc">
-                            <div className="subtitle">Remember subtitle track</div>
+                            <div className="subtitle">Always enabled</div>
                             <div className="subdesc">
-                                Set subtitle track based on previous item. Try to set the subtitle track to the closest
-                                match to the last video
+                                Show subtitles in your preferred language, with fallback to default track
                             </div>
                         </div>
                         <div className="option">
                             <label className="switch">
                                 <input
                                     type="checkbox"
-                                    checked={rememberSubtitleTrack}
-                                    onChange={e => setRememberSubtitleTrack(e.target.checked)}
+                                    checked={alwaysEnableSubtitles}
+                                    onChange={e => setAlwaysEnableSubtitles(e.target.checked)}
                                 ></input>
                                 <span className="slider"></span>
                             </label>
                         </div>
                     </div>
                 </div>
-                {/*
-                <div className="inner row">
+
+                <div className="inner row special">
                     <div className="container">
                         <div className="desc">
                             <div className="subtitle">Language</div>
@@ -641,10 +709,16 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                         </div>
                         <div className="sorting">
                             <div className="filter">
-                                <select onChange={e => setSubtitleLanguage(e.target.value)} value={subtitleLanguage}>
-                                    <option value="eng">English</option>
-                                    <option value="nob">Norwegian</option>
-                                    <option value="dut">Dutch</option>
+                                <select
+                                    value={preferredSubtitleLanguage}
+                                    onChange={e => setPreferredSubtitleLanguage(e.target.value)}
+                                >
+                                    <option value="">Default track</option>
+                                    {subtitleLanguages.map(language => (
+                                        <option key={language.code} value={language.code}>
+                                            {language.name}
+                                        </option>
+                                    ))}
                                 </select>
                                 <div className="icon">
                                     <ChevronDownIcon size={12} />
@@ -653,7 +727,7 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                         </div>
                     </div>
                 </div>
-                */}
+
                 <div className="inner row">
                     <div className="container">
                         <div className="desc">

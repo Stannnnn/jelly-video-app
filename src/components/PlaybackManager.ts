@@ -88,6 +88,7 @@ export interface SubtitleTrack {
     lang?: string
     selected?: boolean
     external?: boolean
+    default?: boolean
 }
 
 export interface AudioTrack {
@@ -140,6 +141,22 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     useEffect(
         () => localStorage.setItem('rememberSubtitleTrack', rememberSubtitleTrack ? 'on' : 'off'),
         [rememberSubtitleTrack]
+    )
+
+    const [alwaysEnableSubtitles, setAlwaysEnableSubtitles] = useState(
+        localStorage.getItem('alwaysEnableSubtitles') === 'on'
+    )
+    useEffect(
+        () => localStorage.setItem('alwaysEnableSubtitles', alwaysEnableSubtitles ? 'on' : 'off'),
+        [alwaysEnableSubtitles]
+    )
+
+    const [preferredSubtitleLanguage, setPreferredSubtitleLanguage] = useState(
+        localStorage.getItem('preferredSubtitleLanguage') || ''
+    )
+    useEffect(
+        () => localStorage.setItem('preferredSubtitleLanguage', preferredSubtitleLanguage),
+        [preferredSubtitleLanguage]
     )
 
     const [rememberAudioTrack, setRememberAudioTrack] = useState(localStorage.getItem('rememberAudioTrack') !== 'off')
@@ -218,11 +235,15 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const forceCompleteNextEpisodeRef = useRef(false)
     const rememberSubtitleTrackRef = useRef(rememberSubtitleTrack)
     const rememberAudioTrackRef = useRef(rememberAudioTrack)
+    const alwaysEnableSubtitlesRef = useRef(alwaysEnableSubtitles)
+    const preferredSubtitleLanguageRef = useRef(preferredSubtitleLanguage)
 
     useEffect(() => {
         rememberSubtitleTrackRef.current = rememberSubtitleTrack
         rememberAudioTrackRef.current = rememberAudioTrack
-    }, [rememberAudioTrack, rememberSubtitleTrack])
+        alwaysEnableSubtitlesRef.current = alwaysEnableSubtitles
+        preferredSubtitleLanguageRef.current = preferredSubtitleLanguage
+    }, [alwaysEnableSubtitles, preferredSubtitleLanguage, rememberAudioTrack, rememberSubtitleTrack])
 
     const [volume, setVolume] = useState(() => {
         const savedVolume = localStorage.getItem('volume')
@@ -544,6 +565,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                 const inheritedPreferences = episodeTrackPreferencesRef.current
                                 const savedSubtitleJson = localStorage.getItem('last_track_subtitle')
                                 const savedAudioTrackJson = localStorage.getItem('last_track_audio')
+                                let subtitleSelectionHandled = false
 
                                 if (
                                     subs.length > 0 &&
@@ -576,9 +598,12 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                         }
 
                                         if (inheritedPreferences?.subtitle === null) {
+                                            tracklistRef.current.matched = true
+                                            subtitleSelectionHandled = true
                                             command('set', ['sid', 'no']).catch(console.error)
                                         } else if (matchingSub) {
                                             tracklistRef.current.matched = true
+                                            subtitleSelectionHandled = true
                                             // console.log(
                                             //     `[MPV] Restoring subtitle track: ${matchingSub.id}`,
                                             //     matchingSub
@@ -588,6 +613,28 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                                     } catch (e) {
                                         console.error('[MPV] Failed to parse saved subtitle:', e)
                                     }
+                                }
+
+                                if (
+                                    subs.length > 0 &&
+                                    alwaysEnableSubtitlesRef.current &&
+                                    !subtitleSelectionHandled
+                                ) {
+                                    const preferredCodes = preferredSubtitleLanguageRef.current
+                                        .toLowerCase()
+                                        .split('|')
+                                        .filter(Boolean)
+                                    const preferredTrack = preferredCodes.length
+                                        ? subs.find((track: SubtitleTrack) => {
+                                              const trackLanguage = track.lang?.toLowerCase().split(/[-_]/)[0]
+                                              return trackLanguage ? preferredCodes.includes(trackLanguage) : false
+                                          })
+                                        : undefined
+                                    const subtitleToSelect =
+                                        preferredTrack ?? subs.find((track: SubtitleTrack) => track.default) ?? subs[0]
+
+                                    tracklistRef.current.matched = true
+                                    command('set', ['sid', subtitleToSelect.id.toString()]).catch(console.error)
                                 }
 
                                 if (
@@ -1435,6 +1482,10 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         setCombineHomeSections,
         rememberSubtitleTrack,
         setRememberSubtitleTrack,
+        alwaysEnableSubtitles,
+        setAlwaysEnableSubtitles,
+        preferredSubtitleLanguage,
+        setPreferredSubtitleLanguage,
         rememberAudioTrack,
         setRememberAudioTrack,
 
