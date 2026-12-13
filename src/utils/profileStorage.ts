@@ -36,16 +36,6 @@ export const deleteProfile = (id: string) => {
     saveProfiles(profiles)
 }
 
-export const cloneProfile = (id: string): SavedProfile | null => {
-    const profiles = getProfiles()
-    const source = profiles.find(p => p.id === id)
-    if (!source) return null
-    const cloned = { ...source, id: generateId(), username: `${source.username} (copy)` }
-    profiles.push(cloned)
-    saveProfiles(profiles)
-    return cloned
-}
-
 export const syncCurrentProfile = (auth: { serverUrl: string; token: string; userId: string; username: string }) => {
     const profiles = getProfiles()
     const existing = profiles.find(p => p.userId === auth.userId && p.serverUrl === auth.serverUrl)

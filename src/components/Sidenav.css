@@ -664,6 +664,7 @@ html.winOS .sidenav > .sidenav_wrapper > .sidenav_footer {
 .sidenav > .sidenav_wrapper > .sidenav_footer > .account > .status > .username > .text {
     font-weight: 500;
     text-overflow: ellipsis;
+    white-space: nowrap;
     overflow: hidden;
 }
 

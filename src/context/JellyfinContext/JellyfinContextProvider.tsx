@@ -1,11 +1,11 @@
-import { ReactNode, useState } from 'react'
+import { ReactNode, useMemo } from 'react'
 import { IJellyfinAuth, initJellyfinApi } from '../../api/jellyfin'
 import { JellyfinContext } from './JellyfinContext'
 
 export type IJellyfinContext = ReturnType<typeof useInitialState>
 
 const useInitialState = (auth: IJellyfinAuth) => {
-    const [api] = useState(initJellyfinApi(auth))
+    const api = useMemo(() => initJellyfinApi(auth), [auth.serverUrl, auth.userId, auth.token])
 
     return { ...api, auth } // Preferably we dont return the auth object here but we need it for legacy functions
 }

@@ -1,5 +1,5 @@
 import '@fontsource-variable/inter'
-import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -50,7 +50,7 @@ import { SeriesPage } from './pages/SeriesPage'
 import { Settings } from './pages/Settings'
 import { SpecialPage } from './pages/SpecialPage'
 import { VideoPlayerPage } from './pages/VideoPlayerPage'
-import { persister, queryClient } from './queryClient'
+import { createProfileQueryScope, persistActiveQueryCache, queryClient } from './queryClient'
 import { syncCurrentProfile } from './utils/profileStorage'
 
 export const App = () => {
@@ -62,16 +62,7 @@ export const App = () => {
 
     return (
         <ErrorBoundary>
-            {window.__NPM_LIFECYCLE_EVENT__ === 'dev:nocache' ||
-            window.__NPM_LIFECYCLE_EVENT__ === 'tauri:dev:nocache' ? (
-                <QueryClientProvider client={queryClient}>
-                    <RoutedApp />
-                </QueryClientProvider>
-            ) : (
-                <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
-                    <RoutedApp />
-                </PersistQueryClientProvider>
-            )}
+            <RoutedApp />
         </ErrorBoundary>
     )
 }
@@ -82,9 +73,10 @@ const RoutedApp = () => {
         return savedAuth ? JSON.parse(savedAuth) : null
     })
     const [isLoggingOut, setIsLoggingOut] = useState(false)
-    const queryClient = useQueryClient()
+    const [queryScope, setQueryScope] = useState(() => createProfileQueryScope(auth))
 
     const handleLogin = (authData: AuthData) => {
+        setQueryScope(createProfileQueryScope(authData))
         setAuth(authData)
         localStorage.setItem('auth', JSON.stringify(authData))
         syncCurrentProfile(authData)
@@ -93,8 +85,9 @@ const RoutedApp = () => {
     const handleSwitch = async (authData: AuthData) => {
         setIsLoggingOut(true)
         localStorage.removeItem('repeatMode')
-        await queryClient.resetQueries()
-        await persister.removeClient()
+        await queryClient.cancelQueries()
+        await persistActiveQueryCache()
+        setQueryScope(createProfileQueryScope(authData))
         setAuth(authData)
         localStorage.setItem('auth', JSON.stringify(authData))
         setIsLoggingOut(false)
@@ -103,11 +96,12 @@ const RoutedApp = () => {
     const handleLogout = async () => {
         setIsLoggingOut(true)
         localStorage.removeItem('repeatMode')
+        await queryClient.cancelQueries()
+        await persistActiveQueryCache()
+        setQueryScope(createProfileQueryScope(null))
         setAuth(null)
         localStorage.removeItem('auth')
         setIsLoggingOut(false)
-        await queryClient.resetQueries()
-        await persister.removeClient()
     }
 
     useEffect(() => {
@@ -157,7 +151,7 @@ const RoutedApp = () => {
         </div>
     )
 
-    return (
+    const appContent = (
         <Router basename={import.meta.env.BASE_URL}>
             <HistoryContextProvider>
                 <ScrollContextProvider>
@@ -165,6 +159,21 @@ const RoutedApp = () => {
                 </ScrollContextProvider>
             </HistoryContextProvider>
         </Router>
+    )
+
+    return window.__NPM_LIFECYCLE_EVENT__ === 'dev:nocache' ||
+        window.__NPM_LIFECYCLE_EVENT__ === 'tauri:dev:nocache' ? (
+        <QueryClientProvider key={queryScope.key} client={queryScope.client}>
+            {appContent}
+        </QueryClientProvider>
+    ) : (
+        <PersistQueryClientProvider
+            key={queryScope.key}
+            client={queryScope.client}
+            persistOptions={{ persister: queryScope.persister }}
+        >
+            {appContent}
+        </PersistQueryClientProvider>
     )
 }
 

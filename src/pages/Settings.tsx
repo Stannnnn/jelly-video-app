@@ -431,9 +431,7 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                                     Enable fluent overlay scrollbars, requires an app restart to take effect
                                 </div>
                                 {scrollbarPreferenceError && (
-                                    <div className="subdesc" role="alert">
-                                        {scrollbarPreferenceError}
-                                    </div>
+                                    <div className="subdesc scroll-error">{scrollbarPreferenceError}</div>
                                 )}
                             </div>
                             <div className="option">
@@ -1011,7 +1009,6 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                 </div>
             </div>
 
-            {/*
             <div className="section profiles ui">
                 <div className="title">Profiles</div>
                 <div className="inner row">
@@ -1038,7 +1035,6 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                     </Link>
                 </div>
             </div>
-            */}
 
             <div className="section updates">
                 <div className="title">Updates</div>

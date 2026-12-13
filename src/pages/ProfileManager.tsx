@@ -1,9 +1,21 @@
-import { CopyIcon, PersonIcon, PlusIcon, TrashIcon } from '@primer/octicons-react'
+import { PersonIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from '@primer/octicons-react'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { FormEvent, useCallback, useState } from 'react'
 import { ApiError, loginToJellyfin } from '../api/jellyfin'
-import { SavedProfile, addProfile, cloneProfile, deleteProfile, getProfiles } from '../utils/profileStorage'
+import { SavedProfile, addProfile, deleteProfile, getProfiles, saveProfiles } from '../utils/profileStorage'
 import './ProfileManager.css'
+
+const moveProfileToTop = (
+    profiles: SavedProfile[],
+    activeProfile: Pick<SavedProfile, 'serverUrl' | 'userId'>
+): SavedProfile[] => {
+    const activeIndex = profiles.findIndex(
+        profile => profile.userId === activeProfile.userId && profile.serverUrl === activeProfile.serverUrl
+    )
+
+    if (activeIndex <= 0) return profiles
+    return [profiles[activeIndex], ...profiles.slice(0, activeIndex), ...profiles.slice(activeIndex + 1)]
+}
 
 export const ProfileManager = ({
     currentAuth,
@@ -12,7 +24,7 @@ export const ProfileManager = ({
     currentAuth: { serverUrl: string; token: string; userId: string; username: string }
     onSwitch: (auth: { serverUrl: string; token: string; userId: string; username: string }) => void
 }) => {
-    const [profiles, setProfiles] = useState<SavedProfile[]>(getProfiles)
+    const [profiles, setProfiles] = useState<SavedProfile[]>(() => moveProfileToTop(getProfiles(), currentAuth))
     const [showAddForm, setShowAddForm] = useState(false)
     const [serverUrl, setServerUrl] = useState('')
     const [username, setUsername] = useState('')
@@ -21,11 +33,20 @@ export const ProfileManager = ({
     const [error, setError] = useState('')
 
     const refreshProfiles = useCallback(() => {
-        setProfiles(getProfiles())
-    }, [])
+        const updatedProfiles = moveProfileToTop(getProfiles(), currentAuth)
+        setProfiles(updatedProfiles)
+        saveProfiles(updatedProfiles)
+    }, [currentAuth])
 
     const handleSwitch = (profile: SavedProfile) => {
         if (profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl) return
+
+        const reorderedProfiles = moveProfileToTop(profiles, profile)
+        if (reorderedProfiles !== profiles) {
+            setProfiles(reorderedProfiles)
+            saveProfiles(reorderedProfiles)
+        }
+
         onSwitch({
             serverUrl: profile.serverUrl,
             token: profile.token,
@@ -44,11 +65,6 @@ export const ProfileManager = ({
         )
         if (!confirmed) return
         deleteProfile(profile.id)
-        refreshProfiles()
-    }
-
-    const handleClone = (id: string) => {
-        cloneProfile(id)
         refreshProfiles()
     }
 
@@ -124,12 +140,13 @@ export const ProfileManager = ({
                     const isCurrent =
                         profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl
                     return (
-                        <div key={profile.id} className={`item ${isCurrent ? 'current' : ''}`}>
-                            <div
-                                className="info"
-                                onClick={() => handleSwitch(profile)}
-                                title={isCurrent ? 'Current profile' : `Switch to ${profile.username}`}
-                            >
+                        <div
+                            key={profile.id}
+                            className={`item noSelect ${isCurrent ? 'current' : ''}`}
+                            onClick={() => handleSwitch(profile)}
+                            title={isCurrent ? 'Current profile' : `Switch to ${profile.username}`}
+                        >
+                            <div className="info">
                                 <div className="avatar">
                                     <PersonIcon size={16} />
                                 </div>
@@ -139,13 +156,22 @@ export const ProfileManager = ({
                                 </div>
                             </div>
                             <div className="actions">
-                                <button className="btn clone" onClick={() => handleClone(profile.id)} title="Clone">
-                                    <CopyIcon size={14} />
-                                </button>
+                                {isCurrent && (
+                                    <div className="status" title="Connected">
+                                        <ShieldCheckIcon size={16} />
+                                    </div>
+                                )}
                                 {!isCurrent && (
-                                    <button className="btn delete" onClick={() => handleDelete(profile)} title="Delete">
+                                    <div
+                                        className="delete"
+                                        onClick={e => {
+                                            handleDelete(profile)
+                                            e.stopPropagation()
+                                        }}
+                                        title="Delete"
+                                    >
                                         <TrashIcon size={14} />
-                                    </button>
+                                    </div>
                                 )}
                             </div>
                         </div>

@@ -186,6 +186,10 @@
     color: var(--font-color-tertiary);
 }
 
+.settings-page > .section.ui .desc > .subdesc.scroll-error {
+    color: var(--font-color-error-light);
+}
+
 .settings-page > .section.ui > .inner {
     width: 100%;
 }
