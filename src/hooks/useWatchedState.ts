@@ -64,7 +64,16 @@ export const useWatchedState = () => {
             const res = await api.markAsUnplayed(item)
 
             patchMediaItem(item.Id, item => {
-                return { ...item, UserData: { ...item.UserData, ...res.data } }
+                return {
+                    ...item,
+                    UserData: {
+                        ...item.UserData,
+                        ...res.data,
+                        PlaybackPositionTicks: 0,
+                        PlayedPercentage: 0,
+                        Played: false,
+                    },
+                }
             })
 
             // Update children

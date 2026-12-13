@@ -597,21 +597,21 @@ const MediaIndicators = ({
 }
 
 const ProgressBar = ({ item }: { item: MediaItem }) => {
+    const playedPercentage = item.UserData?.PlayedPercentage ?? 0
+
     return (
         <>
-            {item.UserData?.PlayedPercentage &&
-                item.UserData.PlayedPercentage > 0 &&
-                item.UserData.PlayedPercentage < 100 && (
-                    <div
-                        className="progress-indicator"
-                        title={`${Math.round(item.UserData?.PlayedPercentage)}% watched`}
-                        style={
-                            {
-                                '--progress-percent': `${item.UserData.PlayedPercentage}%`,
-                            } as React.CSSProperties
-                        }
-                    />
-                )}
+            {playedPercentage > 0 && playedPercentage < 100 && (
+                <div
+                    className="progress-indicator"
+                    title={`${Math.round(playedPercentage)}% watched`}
+                    style={
+                        {
+                            '--progress-percent': `${playedPercentage}%`,
+                        } as React.CSSProperties
+                    }
+                />
+            )}
         </>
     )
 }
