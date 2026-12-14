@@ -23,7 +23,8 @@ export const Sidenav = (props: { username: string }) => {
     const location = useLocation()
     const searchInputRef = useRef<HTMLInputElement>(null)
     const { showSidenav, closeSidenav, enablePlaylists, enableLibraries, enableProfiles } = useSidenavContext()
-    const { views: libraryViews } = useJellyfinUserViews()
+    const { views: libraryViews, isLoading: isLoadingLibraryViews } = useJellyfinUserViews()
+    const hasPlaylistLibrary = libraryViews.some(library => library.CollectionType === 'playlists')
     const favoritesLink = (
         <li key="favorites">
             <NavLink to={buildUrlWithSavedFilters('/favorites')} onClick={closeSidenav}>
@@ -95,7 +96,11 @@ export const Sidenav = (props: { username: string }) => {
                         {enableLibraries ? (
                             <>
                                 {libraryViews
-                                    .filter(library => library.CollectionType !== 'boxsets')
+                                    .filter(
+                                        library =>
+                                            library.CollectionType !== 'boxsets' &&
+                                            library.CollectionType !== 'playlists'
+                                    )
                                     .map(library => (
                                         <li key={library.Id}>
                                             <NavLink to={`/library/${library.Id}`} onClick={closeSidenav}>
@@ -105,6 +110,15 @@ export const Sidenav = (props: { username: string }) => {
                                     ))}
                                 {favoritesLink}
                                 {libraryViews
+                                    .filter(library => library.CollectionType === 'playlists')
+                                    .map(library => (
+                                        <li key={library.Id}>
+                                            <NavLink to={`/library/${library.Id}`} onClick={closeSidenav}>
+                                                {library.Name}
+                                            </NavLink>
+                                        </li>
+                                    ))}
+                                {libraryViews
                                     .filter(library => library.CollectionType === 'boxsets')
                                     .map(library => (
                                         <li key={library.Id}>
@@ -113,7 +127,7 @@ export const Sidenav = (props: { username: string }) => {
                                             </NavLink>
                                         </li>
                                     ))}
-                                {enablePlaylists && (
+                                {enablePlaylists && !isLoadingLibraryViews && !hasPlaylistLibrary && (
                                     <li>
                                         <NavLink to={buildUrlWithSavedFilters('/playlists')} onClick={closeSidenav}>
                                             Playlists
