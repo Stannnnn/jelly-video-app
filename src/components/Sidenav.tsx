@@ -113,6 +113,13 @@ export const Sidenav = (props: { username: string }) => {
                                             </NavLink>
                                         </li>
                                     ))}
+                                {enablePlaylists && (
+                                    <li>
+                                        <NavLink to={buildUrlWithSavedFilters('/playlists')} onClick={closeSidenav}>
+                                            Playlists
+                                        </NavLink>
+                                    </li>
+                                )}
                             </>
                         ) : (
                             <>
