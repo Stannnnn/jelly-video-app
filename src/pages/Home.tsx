@@ -3,9 +3,9 @@ import { useQueries } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { HorizontalScroller } from '../components/HorizontalScroller'
 import { MediaList } from '../components/MediaList'
+import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useSidenavContext } from '../context/SidenavContext/SidenavContext'
-import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
@@ -59,8 +59,7 @@ export const Home = () => {
         errorRecentlyPlayed ||
         errorNextUp ||
         (!enableLibraries && (errorMovies || errorSeries)) ||
-        (enableLibraries &&
-            (errorLibraries || splitLibraryQueries.find(query => query.error)?.error?.message)) ||
+        (enableLibraries && (errorLibraries || splitLibraryQueries.find(query => query.error)?.error?.message)) ||
         null
 
     if (error) {
@@ -72,8 +71,7 @@ export const Home = () => {
         isLoadingMovies ||
         isLoadingSeries ||
         isLoadingNextUp ||
-        (enableLibraries &&
-            (isLoadingLibraries || splitLibrarySections.some(section => section.isLoading)))
+        (enableLibraries && (isLoadingLibraries || splitLibrarySections.some(section => section.isLoading)))
 
     const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])]
     const isCombinedWatchLoading = isLoadingRecentlyPlayed || isLoadingNextUp
@@ -119,56 +117,6 @@ export const Home = () => {
                         </div>
                     )}
 
-                    {!enableLibraries && (isLoadingMovies || (recentlyAddedMovies && recentlyAddedMovies.length > 0)) && (
-                        <div className="section">
-                            <div className="container">
-                                <div className="title">Latest Movies</div>
-                                {recentlyAddedMovies && recentlyAddedMovies.length >= 18 && (
-                                    <Link to="/recently-added-movies" className="see-more noSelect">
-                                        See more
-                                    </Link>
-                                )}
-                            </div>
-                            <MediaList items={recentlyAddedMovies} isLoading={isLoadingMovies} type="movie" />
-                        </div>
-                    )}
-
-                    {!enableLibraries && (isLoadingSeries || (recentlyAddedSeries && recentlyAddedSeries.length > 0)) && (
-                        <div className="section">
-                            <div className="container">
-                                <div className="title">Latest Series</div>
-                                {recentlyAddedSeries && recentlyAddedSeries.length >= 18 && (
-                                    <Link to="/recently-added-series" className="see-more noSelect">
-                                        See more
-                                    </Link>
-                                )}
-                            </div>
-                            <MediaList items={recentlyAddedSeries} isLoading={isLoadingSeries} type="series" />
-                        </div>
-                    )}
-
-                    {enableLibraries &&
-                        splitLibrarySections.map(({ library, items, isLoading }) => {
-                            const isMovieLibrary = library.CollectionType === 'movies'
-                            return (isLoading || (items && items.length > 0)) && (
-                                <div className="section" key={library.Id}>
-                                    <div className="container">
-                                        <div className="title">Latest {library.Name}</div>
-                                        {items && items.length >= 18 && (
-                                            <Link to={`/library/${library.Id}`} className="see-more noSelect">
-                                                See more
-                                            </Link>
-                                        )}
-                                    </div>
-                                    <MediaList
-                                        items={items}
-                                        isLoading={isLoading}
-                                        type={isMovieLibrary ? 'movie' : 'series'}
-                                    />
-                                </div>
-                            )
-                        })}
-
                     {!combineHomeSections && (isLoadingNextUp || (nextUp && nextUp.length > 0)) && (
                         <div className="section">
                             <div className="container">
@@ -182,6 +130,60 @@ export const Home = () => {
                             <MediaList items={nextUp} isLoading={isLoadingNextUp} type="mixedSmall" />
                         </div>
                     )}
+
+                    {!enableLibraries &&
+                        (isLoadingMovies || (recentlyAddedMovies && recentlyAddedMovies.length > 0)) && (
+                            <div className="section">
+                                <div className="container">
+                                    <div className="title">Latest Movies</div>
+                                    {recentlyAddedMovies && recentlyAddedMovies.length >= 18 && (
+                                        <Link to="/recently-added-movies" className="see-more noSelect">
+                                            See more
+                                        </Link>
+                                    )}
+                                </div>
+                                <MediaList items={recentlyAddedMovies} isLoading={isLoadingMovies} type="movie" />
+                            </div>
+                        )}
+
+                    {!enableLibraries &&
+                        (isLoadingSeries || (recentlyAddedSeries && recentlyAddedSeries.length > 0)) && (
+                            <div className="section">
+                                <div className="container">
+                                    <div className="title">Latest Series</div>
+                                    {recentlyAddedSeries && recentlyAddedSeries.length >= 18 && (
+                                        <Link to="/recently-added-series" className="see-more noSelect">
+                                            See more
+                                        </Link>
+                                    )}
+                                </div>
+                                <MediaList items={recentlyAddedSeries} isLoading={isLoadingSeries} type="series" />
+                            </div>
+                        )}
+
+                    {enableLibraries &&
+                        splitLibrarySections.map(({ library, items, isLoading }) => {
+                            const isMovieLibrary = library.CollectionType === 'movies'
+                            return (
+                                (isLoading || (items && items.length > 0)) && (
+                                    <div className="section" key={library.Id}>
+                                        <div className="container">
+                                            <div className="title">Latest {library.Name}</div>
+                                            {items && items.length >= 18 && (
+                                                <Link to={`/library/${library.Id}`} className="see-more noSelect">
+                                                    See more
+                                                </Link>
+                                            )}
+                                        </div>
+                                        <MediaList
+                                            items={items}
+                                            isLoading={isLoading}
+                                            type={isMovieLibrary ? 'movie' : 'series'}
+                                        />
+                                    </div>
+                                )
+                            )
+                        })}
                 </>
             )}
         </div>
