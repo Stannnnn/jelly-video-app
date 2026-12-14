@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MediaItem } from '../../api/jellyfin'
 import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContext'
 
-export const useJellyfinRecentlyAddedSeries = (startIndex = 0, limit = 18) => {
+export const useJellyfinRecentlyAddedSeries = (startIndex = 0, limit = 18, enabled = true) => {
     const api = useJellyfinContext()
 
     const { data, isLoading, error } = useQuery<MediaItem[], Error>({
@@ -11,6 +11,7 @@ export const useJellyfinRecentlyAddedSeries = (startIndex = 0, limit = 18) => {
         queryFn: async () => {
             return await api.getRecentlyAdded(startIndex, limit, BaseItemKind.Series)
         },
+        enabled,
     })
 
     return {

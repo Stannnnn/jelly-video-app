@@ -244,12 +244,18 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return await parseItemDtos(response.data.Items)
     }
 
-    const getRecentlyAdded = async (startIndex = 0, limit = 12, itemKind: BaseItemKind) => {
+    const getRecentlyAdded = async (
+        startIndex = 0,
+        limit = 12,
+        itemKind: BaseItemKind,
+        parentId?: string
+    ) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getItems({
             userId,
             startIndex,
             limit,
+            parentId,
             sortBy: [ItemSortBy.DateCreated],
             sortOrder: [SortOrder.Descending],
             recursive: true,

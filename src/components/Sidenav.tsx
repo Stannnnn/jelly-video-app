@@ -24,6 +24,13 @@ export const Sidenav = (props: { username: string }) => {
     const searchInputRef = useRef<HTMLInputElement>(null)
     const { showSidenav, closeSidenav, enablePlaylists, enableLibraries, enableProfiles } = useSidenavContext()
     const { views: libraryViews } = useJellyfinUserViews()
+    const favoritesLink = (
+        <li key="favorites">
+            <NavLink to={buildUrlWithSavedFilters('/favorites')} onClick={closeSidenav}>
+                Favorites
+            </NavLink>
+        </li>
+    )
 
     const { disabled, setDisabled } = useScrollContext()
     const [searchQuery, setSearchQuery] = useState(new URLSearchParams(location.search).get('search') || '')
@@ -86,13 +93,27 @@ export const Sidenav = (props: { username: string }) => {
                             </NavLink>
                         </li>
                         {enableLibraries ? (
-                            libraryViews.map(library => (
-                                <li key={library.Id}>
-                                    <NavLink to={`/library/${library.Id}`} onClick={closeSidenav}>
-                                        {library.Name}
-                                    </NavLink>
-                                </li>
-                            ))
+                            <>
+                                {libraryViews
+                                    .filter(library => library.CollectionType !== 'boxsets')
+                                    .map(library => (
+                                        <li key={library.Id}>
+                                            <NavLink to={`/library/${library.Id}`} onClick={closeSidenav}>
+                                                {library.Name}
+                                            </NavLink>
+                                        </li>
+                                    ))}
+                                {favoritesLink}
+                                {libraryViews
+                                    .filter(library => library.CollectionType === 'boxsets')
+                                    .map(library => (
+                                        <li key={library.Id}>
+                                            <NavLink to={`/library/${library.Id}`} onClick={closeSidenav}>
+                                                {library.Name}
+                                            </NavLink>
+                                        </li>
+                                    ))}
+                            </>
                         ) : (
                             <>
                                 <li>
@@ -105,11 +126,7 @@ export const Sidenav = (props: { username: string }) => {
                                         Series
                                     </NavLink>
                                 </li>
-                                <li>
-                                    <NavLink to={buildUrlWithSavedFilters('/favorites')} onClick={closeSidenav}>
-                                        Favorites
-                                    </NavLink>
-                                </li>
+                                {favoritesLink}
                                 <li>
                                     <NavLink to={buildUrlWithSavedFilters('/collections')} onClick={closeSidenav}>
                                         Collections

@@ -1003,7 +1003,7 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                             here
                         </Link>
                     </div>
-                    <div className="note">
+                    <div className="note bold">
                         Note: Refreshing the app window while downloads are in progress will reset the progress
                     </div>
                 </div>
@@ -1015,7 +1015,7 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                     <div className="container">
                         <div className="desc">
                             <div className="subtitle">Quick switch</div>
-                            <div className="subdesc">Link to profiles from the username</div>
+                            <div className="subdesc">Link to profiles directly from the username bottom left</div>
                         </div>
                         <div className="option">
                             <label className="switch">

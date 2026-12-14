@@ -341,6 +341,10 @@
     color: var(--font-color-tertiary);
 }
 
+.settings-page > .section .desc > .note.bold {
+    font-weight: 500;
+}
+
 .settings-page > .section .desc > .note > code {
     font-family: monospace, var(--inter-font);
     padding: 0 4px;
