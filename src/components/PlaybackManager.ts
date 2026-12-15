@@ -147,6 +147,14 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         localStorage.getItem('enableFluentScrollbars') === 'on'
     )
     useEffect(() => {
+        const root = document.documentElement
+        const supportsFluentScrollbars = isTauri() && /Windows/i.test(navigator.userAgent)
+
+        root.classList.toggle('fluent-scroll', supportsFluentScrollbars && enableFluentScrollbars)
+        return () => root.classList.remove('fluent-scroll')
+    }, [enableFluentScrollbars])
+
+    useEffect(() => {
         if (!isTauri()) return
 
         invoke<boolean>('get_fluent_scrollbars_enabled')
