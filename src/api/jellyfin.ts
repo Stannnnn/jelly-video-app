@@ -106,8 +106,12 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         },
     })
 
-    const parseItemDto = async (item: BaseItemDto) => {
-        const isDownloaded = item.Id ? await window.audioStorage.hasTrack(item.Id) : false
+    const parseItemDto = async (item: BaseItemDto, downloadedTrackIds?: ReadonlySet<string>) => {
+        const isDownloaded = item.Id
+            ? downloadedTrackIds
+                ? downloadedTrackIds.has(item.Id)
+                : await window.audioStorage.hasTrack(item.Id)
+            : false
         const downloadState = item.Id ? window.getDownloadState(item.Id) : undefined
 
         return {
@@ -119,7 +123,10 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
     }
 
     const parseItemDtos = async (items: BaseItemDto[] | undefined) => {
-        return (await Promise.all((items || []).map(parseItemDto))) as MediaItem[]
+        const itemList = items || []
+        const ids = itemList.map(item => item.Id).filter((id): id is string => !!id)
+        const downloadedTrackIds = new Set(await window.audioStorage.hasTracks(ids))
+        return (await Promise.all(itemList.map(item => parseItemDto(item, downloadedTrackIds)))) as MediaItem[]
     }
 
     const api = jellyfin.createApi(serverUrl, token)

@@ -332,6 +332,19 @@ pub async fn storage_has_track(
 }
 
 #[tauri::command]
+pub async fn storage_has_tracks(
+    app: AppHandle,
+    download_manager: State<'_, DownloadManager>,
+    ids: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let metadata = get_cached_metadata(&app, &download_manager).map_err(|e| e.to_string())?;
+    Ok(ids
+        .into_iter()
+        .filter(|id| metadata.tracks.contains_key(id))
+        .collect())
+}
+
+#[tauri::command]
 pub async fn storage_remove_track(
     app: AppHandle,
     download_manager: State<'_, DownloadManager>,

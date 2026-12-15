@@ -65,6 +65,7 @@ pub fn run() {
             storage::storage_save_track,
             storage::storage_get_track,
             storage::storage_has_track,
+            storage::storage_has_tracks,
             storage::storage_remove_track,
             storage::storage_get_file_path,
             storage::storage_get_thumbnail,

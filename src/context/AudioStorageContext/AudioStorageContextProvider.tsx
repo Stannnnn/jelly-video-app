@@ -98,6 +98,19 @@ const useInitialState = () => {
         }
     }, [])
 
+    const hasTracks = useCallback(async (ids: string[]) => {
+        if (!isTauri() || ids.length === 0) {
+            return []
+        }
+
+        try {
+            return await invoke<string[]>('storage_has_tracks', { ids })
+        } catch (error) {
+            console.error('Failed to check tracks:', error)
+            return []
+        }
+    }, [])
+
     const getFilePath = useCallback(async (id: string): Promise<string | undefined> => {
         try {
             const filePath = await invoke<string | null>('storage_get_file_path', { id })
@@ -199,6 +212,7 @@ const useInitialState = () => {
         removeTrack,
         getTrack,
         hasTrack,
+        hasTracks,
         getFilePath,
         getTrackCount,
         clearAllDownloads,
