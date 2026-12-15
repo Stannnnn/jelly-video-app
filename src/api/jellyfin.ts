@@ -772,14 +772,13 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         }
     }
 
-    const searchPeople = async (searchQuery: string, limit = 48, startIndex = 0) => {
+    const searchPeoplePage = async (searchQuery: string, limit = 36, sourceStartIndex = 0) => {
         const personsApi = new PersonApi(api.configuration)
         const response = await personsApi.getPersons({
             userId,
             searchTerm: searchQuery,
-            startIndex,
+            startIndex: sourceStartIndex,
             limit,
-            fields: extraFields,
             personTypes: [
                 PersonKind.Actor,
                 PersonKind.Director,
@@ -788,8 +787,50 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
                 PersonKind.GuestStar,
             ],
         })
+        const people = (response.data.Items || []).flatMap(person =>
+            person.Id && person.Name ? [{ ...person, Id: person.Id, Name: person.Name } as MediaItem] : []
+        )
 
-        return await parseItemDtos(response.data.Items)
+        return people
+    }
+
+    const searchPeople = async (searchQuery: string, limit = 48, startIndex = 0) => {
+        const personsApi = new PersonApi(api.configuration)
+        const libraryApi = new LibraryApi(api.configuration)
+        const personResponse = await personsApi.getPersons({
+            userId,
+            searchTerm: searchQuery,
+            startIndex,
+            limit,
+            personTypes: [
+                PersonKind.Actor,
+                PersonKind.Director,
+                PersonKind.Writer,
+                PersonKind.Producer,
+                PersonKind.GuestStar,
+            ],
+        })
+        const sourcePeople = (personResponse.data.Items || []).flatMap(person =>
+            person.Id && person.Name ? [{ ...person, Id: person.Id, Name: person.Name } as MediaItem] : []
+        )
+        const availability = await Promise.all(
+            sourcePeople.map(async person => {
+                const itemResponse = await libraryApi.getItems({
+                    userId,
+                    personIds: [person.Id],
+                    recursive: true,
+                    limit: 1,
+                    includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series],
+                    enableTotalRecordCount: false,
+                    enableImages: false,
+                    enableUserData: false,
+                })
+
+                return itemResponse.data.Items?.length ? person : null
+            })
+        )
+
+        return availability.filter((person): person is MediaItem => person !== null)
     }
 
     const getSimilarItems = async (itemId: string, limit = 12) => {
@@ -1055,6 +1096,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         getSpecials,
         searchItems,
         searchPeople,
+        searchPeoplePage,
         getCastCrew,
         getPersonMovies,
         getSimilarItems,

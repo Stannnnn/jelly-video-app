@@ -12,7 +12,7 @@ export const useJellyfinSearchPeopleData = (searchQuery: string) => {
                 return []
             }
             const startIndex = (pageParam as number) * itemsPerPage
-            return await api.searchPeople(searchQuery, itemsPerPage, startIndex)
+            return await api.searchPeoplePage(searchQuery, itemsPerPage, startIndex)
         },
         enabled: !!searchQuery,
     })
