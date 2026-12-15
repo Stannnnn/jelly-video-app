@@ -779,7 +779,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         }
     }
 
-    const searchPeoplePage = async (searchQuery: string, limit = 36, sourceStartIndex = 0) => {
+    const searchPeoplePage = async (searchQuery: string, limit = 64, sourceStartIndex = 0) => {
         const personsApi = new PersonApi(api.configuration)
         const response = await personsApi.getPersons({
             userId,
@@ -801,7 +801,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return people
     }
 
-    const searchPeople = async (searchQuery: string, limit = 48, startIndex = 0) => {
+    const searchPeople = async (searchQuery: string, limit = 16, startIndex = 0) => {
         const personsApi = new PersonApi(api.configuration)
         const libraryApi = new LibraryApi(api.configuration)
         const personResponse = await personsApi.getPersons({

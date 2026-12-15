@@ -12,6 +12,7 @@ export const useJellyfinInfiniteData = ({
     allowDuplicates = false,
     enabled = true,
     staleTime,
+    itemsPerPage = 36,
 }: {
     queryKey: unknown[]
     queryFn: QueryFunction<MediaItem[], readonly unknown[], unknown>
@@ -19,9 +20,8 @@ export const useJellyfinInfiniteData = ({
     allowDuplicates?: boolean
     enabled?: boolean
     staleTime?: number
+    itemsPerPage?: number
 }) => {
-    const itemsPerPage = 36
-
     const { data, isFetching, isPending, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<
         MediaItem[],
         ApiError

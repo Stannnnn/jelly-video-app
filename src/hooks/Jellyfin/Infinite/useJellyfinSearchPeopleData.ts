@@ -3,7 +3,7 @@ import { useJellyfinInfiniteData } from './useJellyfinInfiniteData'
 
 export const useJellyfinSearchPeopleData = (searchQuery: string) => {
     const api = useJellyfinContext()
-    const itemsPerPage = 36
+    const itemsPerPage = 64
 
     return useJellyfinInfiniteData({
         queryKey: ['search-people', searchQuery],
@@ -15,5 +15,6 @@ export const useJellyfinSearchPeopleData = (searchQuery: string) => {
             return await api.searchPeoplePage(searchQuery, itemsPerPage, startIndex)
         },
         enabled: !!searchQuery,
+        itemsPerPage,
     })
 }
