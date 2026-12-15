@@ -69,6 +69,7 @@
     align-items: center;
     gap: 10px;
     flex: 1;
+    overflow: hidden;
 }
 
 .profiles-page > .listing > .item > .info > .avatar {
@@ -90,6 +91,7 @@
 
 .profiles-page > .listing > .item > .info > .details {
     flex: 1;
+    overflow: hidden;
 }
 
 .profiles-page > .listing > .item > .info > .details > .name {
