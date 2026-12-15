@@ -24,7 +24,7 @@ export const MainContent = ({
     filterType,
 }: {
     content: () => JSX.Element
-    filterType?: 'movies' | 'favorites' | 'moviesPlaylist' | 'downloads'
+    filterType?: 'mediaLibrary' | 'collections' | 'playlists' | 'playlist' | 'favorites' | 'downloads'
 }) => {
     const { pageTitle } = usePageTitle()
     const { goBack: previousPage } = useHistoryContext()
@@ -52,7 +52,10 @@ export const MainContent = ({
                     </div>
                 </div>
                 <div className="secondary noSelect">
-                    {(filterType === 'movies' || filterType === 'moviesPlaylist') && (
+                    {(filterType === 'mediaLibrary' ||
+                        filterType === 'collections' ||
+                        filterType === 'playlists' ||
+                        filterType === 'playlist') && (
                         <div className="sorting">
                             <div className="filter">
                                 <select
@@ -64,7 +67,7 @@ export const MainContent = ({
                                     <option value="Runtime">Runtime</option>
                                     <option value="Random">Random</option>
                                     <option value="Name">Name</option>
-                                    {filterType === 'moviesPlaylist' && <option value="Inherit">Inherit</option>}
+                                    {filterType === 'playlist' && <option value="Inherit">Inherit</option>}
                                 </select>
                                 <div className="icon">
                                     <ChevronDownIcon size={12} />

@@ -270,12 +270,12 @@ const MainLayout = ({
                             />
                             <Route
                                 path="/movies"
-                                element={<Main pageTitle="Movies" content={Movies} filterType={'movies'} />}
+                                element={<Main pageTitle="Movies" content={Movies} filterType={'mediaLibrary'} />}
                             />
                             <Route path="/movie/:id" element={<Main pageTitle="Movie" content={MoviePage} />} />
                             <Route
                                 path="/series"
-                                element={<Main pageTitle="Series" content={Series} filterType={'movies'} />}
+                                element={<Main pageTitle="Series" content={Series} filterType={'mediaLibrary'} />}
                             />
                             <Route path="/series/:id" element={<Main pageTitle="Serie" content={SeriesPage} />} />
                             <Route path="/episode/:id" element={<Main pageTitle="Episode" content={EpisodePage} />} />
@@ -287,7 +287,9 @@ const MainLayout = ({
                             />
                             <Route
                                 path="/collections"
-                                element={<Main pageTitle="Collections" content={Collections} filterType={'movies'} />}
+                                element={
+                                    <Main pageTitle="Collections" content={Collections} filterType={'collections'} />
+                                }
                             />
                             <Route
                                 path="/collection/:id"
@@ -295,17 +297,19 @@ const MainLayout = ({
                             />
                             <Route
                                 path="/playlists"
-                                element={<Main pageTitle="Playlists" content={Playlists} filterType={'movies'} />}
+                                element={<Main pageTitle="Playlists" content={Playlists} filterType={'playlists'} />}
                             />
                             <Route
                                 path="/playlist/:id"
                                 element={
-                                    <Main pageTitle="Playlist" content={PlaylistPage} filterType={'moviesPlaylist'} />
+                                    <Main pageTitle="Playlist" content={PlaylistPage} filterType={'playlist'} />
                                 }
                             />
                             <Route
                                 path="/library/:id"
-                                element={<Main pageTitle="Library" content={LibraryPage} filterType={'movies'} />}
+                                element={
+                                    <Main pageTitle="Library" content={LibraryPage} filterType={'mediaLibrary'} />
+                                }
                             />
                             <Route
                                 path="/favorites"
