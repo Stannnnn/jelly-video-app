@@ -10,6 +10,7 @@ import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
 import { useJellyfinRecentlyPlayed } from '../hooks/Jellyfin/useJellyfinRecentlyPlayed'
+import { useJellyfinSuggestions } from '../hooks/Jellyfin/useJellyfinSuggestions'
 import { useJellyfinUserViews } from '../hooks/Jellyfin/useJellyfinUserViews'
 
 export const Home = () => {
@@ -33,6 +34,7 @@ export const Home = () => {
         isLoading: isLoadingSeries,
         error: errorSeries,
     } = useJellyfinRecentlyAddedSeries(0, 18, !enableLibraries)
+    const { suggestions, isLoading: isLoadingSuggestions, error: errorSuggestions } = useJellyfinSuggestions(0, 18)
     const splitLibraries = libraries.filter(
         library => library.CollectionType === 'movies' || library.CollectionType === 'tvshows'
     )
@@ -58,6 +60,7 @@ export const Home = () => {
     const error =
         errorRecentlyPlayed ||
         errorNextUp ||
+        errorSuggestions ||
         (!enableLibraries && (errorMovies || errorSeries)) ||
         (enableLibraries && (errorLibraries || splitLibraryQueries.find(query => query.error)?.error?.message)) ||
         null
@@ -71,6 +74,7 @@ export const Home = () => {
         isLoadingMovies ||
         isLoadingSeries ||
         isLoadingNextUp ||
+        isLoadingSuggestions ||
         (enableLibraries && (isLoadingLibraries || splitLibrarySections.some(section => section.isLoading)))
 
     const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])]
@@ -81,7 +85,8 @@ export const Home = () => {
         (enableLibraries
             ? splitLibrarySections.some(section => (section.items?.length ?? 0) > 0)
             : (recentlyAddedMovies?.length ?? 0) > 0 || (recentlyAddedSeries?.length ?? 0) > 0) ||
-        (nextUp?.length ?? 0) > 0
+        (nextUp?.length ?? 0) > 0 ||
+        (suggestions?.length ?? 0) > 0
 
     return (
         <div className="home-page">
@@ -184,6 +189,20 @@ export const Home = () => {
                                 )
                             )
                         })}
+
+                    {(isLoadingSuggestions || (suggestions && suggestions.length > 0)) && (
+                        <div className="section">
+                            <div className="container">
+                                <div className="title">Suggestions</div>
+                                {suggestions && suggestions.length >= 18 && (
+                                    <Link to="/suggestions" className="see-more noSelect">
+                                        See more
+                                    </Link>
+                                )}
+                            </div>
+                            <MediaList items={suggestions} isLoading={isLoadingSuggestions} type="mixedPortrait" />
+                        </div>
+                    )}
                 </>
             )}
         </div>

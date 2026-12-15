@@ -49,6 +49,7 @@ import { Series } from './pages/Series'
 import { SeriesPage } from './pages/SeriesPage'
 import { Settings } from './pages/Settings'
 import { SpecialPage } from './pages/SpecialPage'
+import { Suggestions } from './pages/Suggestions'
 import { VideoPlayerPage } from './pages/VideoPlayerPage'
 import { createProfileQueryScope, persistActiveQueryCache, queryClient } from './queryClient'
 import { syncCurrentProfile } from './utils/profileStorage'
@@ -329,6 +330,10 @@ const MainLayout = ({
                                 element={<Main pageTitle="Latest Series" content={RecentlyAddedSeries} />}
                             />
                             <Route path="/next-up" element={<Main pageTitle="Next Up" content={NextUp} />} />
+                            <Route
+                                path="/suggestions"
+                                element={<Main pageTitle="Suggestions" content={Suggestions} />}
+                            />
                             <Route
                                 path="/search/:query"
                                 element={<Main pageTitle="Search" content={SearchResults} />}

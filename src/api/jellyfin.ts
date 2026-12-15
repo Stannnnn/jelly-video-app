@@ -6,6 +6,7 @@ import { PersonApi } from '@jellyfin/sdk/lib/generated-client/api/person-api'
 import { PlaylistApi } from '@jellyfin/sdk/lib/generated-client/api/playlist-api'
 import { SessionApi } from '@jellyfin/sdk/lib/generated-client/api/session-api'
 import { ShowApi } from '@jellyfin/sdk/lib/generated-client/api/show-api'
+import { SuggestionApi } from '@jellyfin/sdk/lib/generated-client/api/suggestion-api'
 import { SystemApi } from '@jellyfin/sdk/lib/generated-client/api/system-api'
 import { UserApi } from '@jellyfin/sdk/lib/generated-client/api/user-api'
 import { UserDataApi } from '@jellyfin/sdk/lib/generated-client/api/user-data-api'
@@ -244,12 +245,20 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return await parseItemDtos(response.data.Items)
     }
 
-    const getRecentlyAdded = async (
-        startIndex = 0,
-        limit = 12,
-        itemKind: BaseItemKind,
-        parentId?: string
-    ) => {
+    const getSuggestions = async (startIndex = 0, limit = 36) => {
+        const suggestionApi = new SuggestionApi(api.configuration)
+        const response = await suggestionApi.getSuggestions({
+            userId,
+            type: [BaseItemKind.Movie, BaseItemKind.Series],
+            startIndex,
+            limit,
+            enableTotalRecordCount: false,
+        })
+
+        return await parseItemDtos(response.data.Items)
+    }
+
+    const getRecentlyAdded = async (startIndex = 0, limit = 18, itemKind: BaseItemKind, parentId?: string) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getItems({
             userId,
@@ -1020,6 +1029,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         getFavorites,
         getRecentlyPlayed,
         getNextUp,
+        getSuggestions,
         getRecentlyAdded,
         fetchUserInfo,
         fetchCultures,

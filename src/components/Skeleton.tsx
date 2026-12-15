@@ -4,11 +4,26 @@ export const Skeleton = ({
     type,
     hideSubtitle = false,
 }: {
-    type: 'movie' | 'series' | 'episode' | 'mixed' | 'mixedSmall' | 'specials' | 'collection' | 'playlist' | 'person'
+    type:
+        | 'movie'
+        | 'series'
+        | 'episode'
+        | 'mixed'
+        | 'mixedPortrait'
+        | 'mixedSmall'
+        | 'specials'
+        | 'collection'
+        | 'playlist'
+        | 'person'
     hideSubtitle?: boolean
 }) => {
     const isPortrait =
-        type === 'movie' || type === 'series' || type === 'collection' || type === 'person' || type === 'playlist'
+        type === 'movie' ||
+        type === 'series' ||
+        type === 'collection' ||
+        type === 'mixedPortrait' ||
+        type === 'person' ||
+        type === 'playlist'
 
     return (
         <div

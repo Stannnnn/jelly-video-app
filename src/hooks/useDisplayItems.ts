@@ -4,7 +4,17 @@ import { MediaItem } from '../api/jellyfin'
 export const useDisplayItems = (
     tracks: MediaItem[],
     isLoading: boolean,
-    type: 'movie' | 'series' | 'episode' | 'mixed' | 'mixedSmall' | 'specials' | 'collection' | 'playlist' | 'person'
+    type:
+        | 'movie'
+        | 'series'
+        | 'episode'
+        | 'mixed'
+        | 'mixedPortrait'
+        | 'mixedSmall'
+        | 'specials'
+        | 'collection'
+        | 'playlist'
+        | 'person'
 ) => {
     const placeholderCounts = {
         movie: 6,
@@ -13,6 +23,7 @@ export const useDisplayItems = (
         playlist: 6,
         episode: 8,
         mixed: 10,
+        mixedPortrait: 6,
         mixedSmall: 4,
         specials: 4,
         person: 16,

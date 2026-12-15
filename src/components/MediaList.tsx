@@ -31,7 +31,17 @@ export const MediaList = ({
 }: {
     items: MediaItem[] | undefined
     isLoading: boolean
-    type: 'movie' | 'series' | 'episode' | 'collection' | 'playlist' | 'mixed' | 'mixedSmall' | 'specials' | 'person'
+    type:
+        | 'movie'
+        | 'series'
+        | 'episode'
+        | 'collection'
+        | 'playlist'
+        | 'mixed'
+        | 'mixedPortrait'
+        | 'mixedSmall'
+        | 'specials'
+        | 'person'
     virtuosoType?: 'vertical' | 'horizontal' | 'grid'
     loadMore?: () => void
     disableActions?: boolean
@@ -89,9 +99,10 @@ export const MediaList = ({
             )
         }
 
-        if (type === 'movie' || type === 'series' || type === 'collection') {
+        if (type === 'movie' || type === 'series' || type === 'collection' || type === 'mixedPortrait') {
             //  const isSeriesLike = type === 'series' || (type === 'collection' && item.CollectionType === 'tvshows')
-            const isSeriesLike = type === 'series' || type === 'collection'
+            const isSeriesLike =
+                type === 'series' || type === 'collection' || (type === 'mixedPortrait' && item.Type === 'Series')
 
             return (
                 <div
@@ -525,6 +536,7 @@ export const MediaList = ({
             collection: 'No items were found',
             playlist: 'No playlists were found',
             mixed: 'No items were found',
+            mixedPortrait: 'No items were found',
             mixedSmall: 'No items were found',
             specials: 'No specials were found',
             person: 'No people were found',
