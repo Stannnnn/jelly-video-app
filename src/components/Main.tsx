@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, ChevronDownIcon } from '@primer/octicons-react'
 import { JSX, useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useFilterContext } from '../context/FilterContext/FilterContext'
+import { BrowseState, useFilterContext } from '../context/FilterContext/FilterContext'
 import { FilterContextProvider } from '../context/FilterContext/FilterContextProvider'
 import { useHistoryContext } from '../context/HistoryContext/HistoryContext'
 import { usePageTitle } from '../context/PageTitleContext/PageTitleContext'
@@ -31,6 +31,7 @@ export const MainContent = ({
     const location = useLocation()
     const { toggleSidenav, enablePlaylists } = useSidenavContext()
     const { filter, setFilter } = useFilterContext()
+    const isLibraryPage = location.pathname.startsWith('/library/')
 
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -52,11 +53,39 @@ export const MainContent = ({
                     </div>
                 </div>
                 <div className="secondary noSelect">
+                    {filterType === 'mediaLibrary' && (
+                        <div className="sorting">
+                            <div className="filter">
+                                <select
+                                    onChange={e => setFilter(c => ({ ...c, browse: e.target.value }))}
+                                    value={filter.browse}
+                                >
+                                    <option value="Browse">Browse</option>
+                                    <option value="Genres" disabled>
+                                        Genres
+                                    </option>
+                                    {!isLibraryPage && <option value="Suggestions">Suggestions</option>}
+                                    <option value="Watched">Watched</option>
+                                    <option value="Unwatched">Unwatched</option>
+                                </select>
+                                <div className="icon">
+                                    <ChevronDownIcon size={12} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     {(filterType === 'mediaLibrary' ||
                         filterType === 'collections' ||
                         filterType === 'playlists' ||
                         filterType === 'playlist') && (
-                        <div className="sorting">
+                        <div
+                            className={`sorting${
+                                filterType === 'mediaLibrary' &&
+                                (filter.browse === BrowseState.Suggestions || filter.browse === BrowseState.Genres)
+                                    ? ' disabled'
+                                    : ''
+                            }`}
+                        >
                             <div className="filter">
                                 <select
                                     onChange={e => setFilter(c => ({ ...c, sort: e.target.value }))}
@@ -106,7 +135,7 @@ export const MainContent = ({
                                         <option value="Episodes">Episodes</option>
                                         <option value="Collections">Collections</option>
                                         {enablePlaylists && <option value="Playlists">Playlists</option>}
-                                        <option value="Specials">Specials</option>
+                                        {filterType === 'downloads' && <option value="Specials">Specials</option>}
                                     </select>
                                     <div className="icon">
                                         <ChevronDownIcon size={12} />
@@ -157,7 +186,19 @@ export const MainContent = ({
                 </div>
             </div>
         )
-    }, [filter.kind, filter.order, filter.sort, filterType, pageTitle, previousPage, setFilter, toggleSidenav])
+    }, [
+        filter.browse,
+        filter.kind,
+        filter.order,
+        filter.sort,
+        filterType,
+        pageTitle,
+        previousPage,
+        setFilter,
+        toggleSidenav,
+        enablePlaylists,
+        isLibraryPage,
+    ])
 
     const memoContent = useMemo(() => {
         return (

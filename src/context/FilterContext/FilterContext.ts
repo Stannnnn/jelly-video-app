@@ -43,6 +43,14 @@ export enum KindState {
     None = '',
 }
 
+export enum BrowseState {
+    Browse = 'Browse',
+    Genres = 'Genres',
+    Suggestions = 'Suggestions',
+    Watched = 'Watched',
+    Unwatched = 'Unwatched',
+}
+
 export const initialSortMap: Record<string, SortState> = {
     '/movies': SortState.Added,
     '/series': SortState.Added,
@@ -68,10 +76,17 @@ export const isValidKindValue = (val: string): val is KindState => {
         .includes(val.toLowerCase())
 }
 
+export const isValidBrowseValue = (val: string): val is BrowseState => {
+    return Object.values(BrowseState)
+        .map(v => v.toLowerCase())
+        .includes(val.toLowerCase())
+}
+
 export type FilterState = {
     sort: string
     order: string
     kind: string
+    browse: string
 }
 
 export const getSavedFilter = (path: string) => {
@@ -88,6 +103,7 @@ export const getSavedFilter = (path: string) => {
             sort: isValidSortValue(parsed.sort) ? parsed.sort : '',
             order: isValidOrderValue(parsed.order) ? parsed.order : '',
             kind: isValidKindValue(parsed.kind) ? parsed.kind : '',
+            browse: isValidBrowseValue(parsed.browse) ? parsed.browse : '',
         } as FilterState
     } catch (e) {
         console.error('Failed to parse saved filter:', e)
@@ -111,6 +127,7 @@ export const buildUrlWithSavedFilters = (path: string) => {
             ? OrderState.Descending
             : OrderState.Ascending
     const kindFallback = KindState.Movies
+    const browseFallback = BrowseState.Browse
 
     if (pathFallback !== savedFilter.sort && savedFilter.sort) {
         params.set('sort', savedFilter.sort)
@@ -122,6 +139,10 @@ export const buildUrlWithSavedFilters = (path: string) => {
 
     if (kindFallback !== savedFilter.kind && savedFilter.kind) {
         params.set('kind', savedFilter.kind)
+    }
+
+    if (browseFallback !== savedFilter.browse && savedFilter.browse) {
+        params.set('browse', savedFilter.browse)
     }
 
     const queryString = params.toString()

@@ -541,6 +541,7 @@ body.lockscroll {
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-color);
+    transition: opacity 0.2s ease-out;
 }
 
 @supports (corner-shape: squircle) {
@@ -548,6 +549,11 @@ body.lockscroll {
         border-radius: 16px;
         corner-shape: squircle;
     }
+}
+
+.main > .main_header > .secondary > .sorting.disabled {
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 .main > .main_header > .secondary > .sorting > .filter {

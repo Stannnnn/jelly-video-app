@@ -2,6 +2,7 @@
     display: flex;
     align-items: center;
     flex-direction: column;
+    cursor: initial;
 }
 
 .skeleton-loading.landscape.skeleton-loading.continue-watching {

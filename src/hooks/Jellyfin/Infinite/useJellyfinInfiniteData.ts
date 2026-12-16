@@ -31,7 +31,7 @@ export const useJellyfinInfiniteData = ({
         getNextPageParam: (lastPage, pages) => (lastPage.length >= itemsPerPage ? pages.length : undefined),
         initialPageParam,
         enabled,
-        staleTime,
+        ...(staleTime !== undefined ? { staleTime } : {}),
     })
 
     useEffect(() => {

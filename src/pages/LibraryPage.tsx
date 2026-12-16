@@ -9,7 +9,7 @@ import './MediaPages.css'
 
 export const LibraryPage = () => {
     const { id } = useParams<{ id: string }>()
-    const { jellySort } = useFilterContext()
+    const { jellySort, jellyFilters } = useFilterContext()
     const { setPageTitle } = usePageTitle()
     const { mediaItem: library } = useJellyfinMediaItem(id)
 
@@ -23,7 +23,8 @@ export const LibraryPage = () => {
         id,
         undefined,
         jellySort.sortBy,
-        jellySort.sortOrder
+        jellySort.sortOrder,
+        library?.CollectionType === 'movies' || library?.CollectionType === 'tvshows' ? jellyFilters : undefined
     )
 
     const mediaListType = library?.CollectionType === 'playlists' ? 'playlist' : 'collection'

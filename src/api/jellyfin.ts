@@ -138,7 +138,8 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         startIndex = 0,
         limit = 36,
         sortBy: ItemSortBy[] = [ItemSortBy.DateCreated],
-        sortOrder: SortOrder[] = [SortOrder.Descending]
+        sortOrder: SortOrder[] = [SortOrder.Descending],
+        filters?: ItemFilter[]
     ) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getItems({
@@ -150,6 +151,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
             recursive: true,
             includeItemTypes: [BaseItemKind.Movie],
             fields: extraFields,
+            filters,
         })
 
         return await parseItemDtos(response.data.Items)
@@ -159,7 +161,8 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         startIndex = 0,
         limit = 36,
         sortBy: ItemSortBy[] = [ItemSortBy.DateCreated],
-        sortOrder: SortOrder[] = [SortOrder.Descending]
+        sortOrder: SortOrder[] = [SortOrder.Descending],
+        filters?: ItemFilter[]
     ) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getItems({
@@ -171,6 +174,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
             recursive: true,
             includeItemTypes: [BaseItemKind.Series],
             fields: extraFields,
+            filters,
         })
 
         return await parseItemDtos(response.data.Items)
@@ -252,11 +256,15 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return await parseItemDtos(response.data.Items)
     }
 
-    const getSuggestions = async (startIndex = 0, limit = 36) => {
+    const getSuggestions = async (
+        startIndex = 0,
+        limit = 36,
+        itemKinds: BaseItemKind[] = [BaseItemKind.Movie, BaseItemKind.Series]
+    ) => {
         const suggestionApi = new SuggestionApi(api.configuration)
         const response = await suggestionApi.getSuggestions({
             userId,
-            type: [BaseItemKind.Movie, BaseItemKind.Series],
+            type: itemKinds,
             startIndex,
             limit,
             enableTotalRecordCount: false,
@@ -586,7 +594,8 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         sortOrder: SortOrder[] = [SortOrder.Ascending],
         recursive = false,
         itemTypes?: BaseItemKind[],
-        excludeItemTypes?: BaseItemKind[]
+        excludeItemTypes?: BaseItemKind[],
+        filters?: ItemFilter[]
     ) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getItems({
@@ -601,6 +610,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
             includeItemTypes: itemTypes,
             excludeItemTypes: excludeItemTypes,
             mediaTypes: ['Video', 'Unknown'],
+            filters,
         })
 
         return await parseItemDtos(response.data.Items)

@@ -1,12 +1,14 @@
-import { BaseItemKind, ItemSortBy, SortOrder } from '@jellyfin/sdk/lib/generated-client'
+import { BaseItemKind, ItemFilter, ItemSortBy, SortOrder } from '@jellyfin/sdk/lib/generated-client'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { usePlaybackContext } from '../PlaybackContext/PlaybackContext'
 import {
+    BrowseState,
     FilterContext,
     FilterState,
     getSavedFilterPath,
     initialSortMap,
+    isValidBrowseValue,
     isValidKindValue,
     isValidOrderValue,
     isValidSortValue,
@@ -24,6 +26,7 @@ const useInitialState = () => {
     const querySort = searchParams.get('sort')
     const queryOrder = searchParams.get('order')
     const queryKind = searchParams.get('kind')
+    const queryBrowse = searchParams.get('browse')
 
     const filterFromQuery =
         querySort && isValidSortValue(querySort)
@@ -40,6 +43,11 @@ const useInitialState = () => {
             ? (Object.values(KindState).find(v => v.toLowerCase() === queryKind.toLowerCase()) as KindState)
             : null
 
+    const browseFromQuery =
+        queryBrowse && isValidBrowseValue(queryBrowse)
+            ? (Object.values(BrowseState).find(v => v.toLowerCase() === queryBrowse.toLowerCase()) as BrowseState)
+            : null
+
     const pathFallback = (() => {
         if (location.pathname.startsWith('/playlist')) {
             return SortState.Inherit
@@ -53,11 +61,13 @@ const useInitialState = () => {
             : OrderState.Ascending
 
     const kindFallback = KindState.Movies
+    const browseFallback = BrowseState.Browse
 
     const [filter, _setFilter] = useState<FilterState>({
         sort: (filterFromQuery || pathFallback) as SortState,
         order: (orderFromQuery || orderFallback) as OrderState,
         kind: (kindFromQuery || kindFallback) as KindState,
+        browse: (browseFromQuery || browseFallback) as BrowseState,
     })
 
     const setFilter = useCallback(
@@ -85,23 +95,37 @@ const useInitialState = () => {
                 params.set('kind', newState.kind)
             }
 
+            if (browseFallback !== newState.browse && newState.browse) {
+                params.set('browse', newState.browse)
+            }
+
             setSearchParams(params)
             _setFilter(newState)
         },
-        [filter, playback.rememberFilters, location.pathname, orderFallback, kindFallback, setSearchParams]
+        [
+            filter,
+            playback.rememberFilters,
+            location.pathname,
+            orderFallback,
+            kindFallback,
+            browseFallback,
+            setSearchParams,
+        ]
     )
 
     useEffect(() => {
         const currentSort = searchParams.get('sort') || pathFallback
         const currentOrder = searchParams.get('order') || orderFallback
         const currentKind = searchParams.get('kind') || kindFallback
+        const currentBrowse = searchParams.get('browse') || browseFallback
 
         _setFilter({
             sort: isValidSortValue(currentSort) ? (currentSort as SortState) : SortState.None,
             order: isValidOrderValue(currentOrder) ? (currentOrder as OrderState) : OrderState.None,
             kind: isValidKindValue(currentKind) ? (currentKind as KindState) : KindState.None,
+            browse: isValidBrowseValue(currentBrowse) ? (currentBrowse as BrowseState) : BrowseState.Browse,
         })
-    }, [searchParams, pathFallback, orderFallback, kindFallback])
+    }, [searchParams, pathFallback, orderFallback, kindFallback, browseFallback])
 
     const jellySort = useMemo(() => {
         let newSortBy: ItemSortBy[]
@@ -152,11 +176,23 @@ const useInitialState = () => {
         }
     }, [filter.kind])
 
+    const jellyFilters = useMemo(() => {
+        switch (filter.browse) {
+            case BrowseState.Watched:
+                return [ItemFilter.IsPlayed]
+            case BrowseState.Unwatched:
+                return [ItemFilter.IsUnplayed]
+            default:
+                return undefined
+        }
+    }, [filter.browse])
+
     return {
         filter,
         setFilter,
         jellySort,
         jellyItemKind,
+        jellyFilters,
     }
 }
 
