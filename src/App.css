@@ -652,16 +652,14 @@ body.lockscroll {
 }
 
 /* Genric page styles */
-.home-page {
+.home-page,
+.search-results-page,
+.media-genres-row {
     margin-top: -8px;
 }
 
 .home-page:has(> .empty) {
     margin-top: 0;
-}
-
-.search-results-page {
-    margin-top: -4px;
 }
 
 .home-page > .section,
@@ -673,13 +671,19 @@ body.lockscroll {
     margin-bottom: 40px;
 }
 
+.media-genres-row > .section {
+    margin-bottom: 40px;
+}
+
 .home-page > .section:last-of-type,
-.search-results-page > .section:last-of-type {
+.search-results-page > .section:last-of-type,
+.media-genres-row > .section:last-of-type {
     margin-bottom: 0;
 }
 
 .home-page > .section > .container,
-.search-results-page > .section > .container {
+.search-results-page > .section > .container,
+.media-genres-row > .section > .container {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -689,13 +693,15 @@ body.lockscroll {
 }
 
 .home-page > .section > .container > .title,
-.search-results-page > .section > .container > .title {
+.search-results-page > .section > .container > .title,
+.media-genres-row > .section > .container > .title {
     font-size: 1rem;
     font-weight: 700;
 }
 
 .home-page > .section > .container > .see-more,
-.search-results-page > .section > .container > .see-more {
+.search-results-page > .section > .container > .see-more,
+.media-genres-row > .section > .container > .see-more {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--brand-color);
@@ -709,13 +715,15 @@ body.lockscroll {
 }
 
 .home-page > .section > .container > .see-more:hover,
-.search-results-page > .section > .container > .see-more:hover {
+.search-results-page > .section > .container > .see-more:hover,
+.media-genres-row > .section > .container > .see-more:hover {
     background-color: var(--bg-color-tertiary);
 }
 
 @supports (corner-shape: squircle) {
     .home-page > .section > .container > .see-more,
-    .search-results-page > .section > .container > .see-more {
+    .search-results-page > .section > .container > .see-more,
+    .media-genres-row > .section > .container > .see-more {
         border-radius: 12px;
         corner-shape: squircle;
     }

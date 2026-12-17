@@ -11,7 +11,7 @@ import { SortingIcon } from './SvgIcons'
 
 export const Main = (props: Parameters<typeof MainContent>[0] & { pageTitle?: string }) => {
     return (
-        <PageTitleProvider key={props.pageTitle} pageTitle={props.pageTitle}>
+        <PageTitleProvider key={`${props.pageTitle}-${props.content.name}`} pageTitle={props.pageTitle}>
             <FilterContextProvider key={(props.content as { name?: string })?.name}>
                 <MainContent {...props} />
             </FilterContextProvider>
@@ -61,9 +61,7 @@ export const MainContent = ({
                                     value={filter.browse}
                                 >
                                     <option value="Browse">Browse</option>
-                                    <option value="Genres" disabled>
-                                        Genres
-                                    </option>
+                                    {!isLibraryPage && <option value="Genres">Genres</option>}
                                     {!isLibraryPage && <option value="Suggestions">Suggestions</option>}
                                     <option value="Watched">Watched</option>
                                     <option value="Unwatched">Unwatched</option>

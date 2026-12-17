@@ -1,7 +1,15 @@
+import { BrowseState, useFilterContext } from '../context/FilterContext/FilterContext'
 import { MediaList } from '../components/MediaList'
 import { useJellyfinSeriesData } from '../hooks/Jellyfin/Infinite/useJellyfinSeriesData'
+import { SeriesGenres } from './SeriesGenres'
 
 export const Series = () => {
+    const { filter } = useFilterContext()
+
+    return filter.browse === BrowseState.Genres ? <SeriesGenres /> : <SeriesList />
+}
+
+const SeriesList = () => {
     const { items, isLoading, error, loadMore } = useJellyfinSeriesData()
 
     return (

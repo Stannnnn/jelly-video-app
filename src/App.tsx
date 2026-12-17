@@ -31,6 +31,7 @@ import { Home } from './pages/Home'
 import { LibraryPage } from './pages/LibraryPage'
 import { Login } from './pages/Login'
 import { MoviePage } from './pages/MoviePage'
+import { MovieGenrePage } from './pages/MovieGenres'
 import { Movies } from './pages/Movies'
 import { NextUp } from './pages/NextUp'
 import { PersonMovies } from './pages/PersonMovies'
@@ -46,6 +47,7 @@ import { SearchMovies } from './pages/SearchMovies'
 import { SearchPersons } from './pages/SearchPersons'
 import { SearchSeries } from './pages/SearchSeries'
 import { Series } from './pages/Series'
+import { SeriesGenrePage } from './pages/SeriesGenres'
 import { SeriesPage } from './pages/SeriesPage'
 import { Settings } from './pages/Settings'
 import { SpecialPage } from './pages/SpecialPage'
@@ -272,10 +274,18 @@ const MainLayout = ({
                                 path="/movies"
                                 element={<Main pageTitle="Movies" content={Movies} filterType={'mediaLibrary'} />}
                             />
+                            <Route
+                                path="/movies/genre/:genreId"
+                                element={<Main pageTitle="Genres" content={MovieGenrePage} />}
+                            />
                             <Route path="/movie/:id" element={<Main pageTitle="Movie" content={MoviePage} />} />
                             <Route
                                 path="/series"
                                 element={<Main pageTitle="Series" content={Series} filterType={'mediaLibrary'} />}
+                            />
+                            <Route
+                                path="/series/genre/:genreId"
+                                element={<Main pageTitle="Genres" content={SeriesGenrePage} />}
                             />
                             <Route path="/series/:id" element={<Main pageTitle="Serie" content={SeriesPage} />} />
                             <Route path="/episode/:id" element={<Main pageTitle="Episode" content={EpisodePage} />} />

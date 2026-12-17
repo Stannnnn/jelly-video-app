@@ -1,5 +1,6 @@
 import { Jellyfin } from '@jellyfin/sdk'
 import { CollectionApi } from '@jellyfin/sdk/lib/generated-client/api/collection-api'
+import { GenreApi } from '@jellyfin/sdk/lib/generated-client/api/genre-api'
 import { LibraryApi } from '@jellyfin/sdk/lib/generated-client/api/library-api'
 import { LocalizationApi } from '@jellyfin/sdk/lib/generated-client/api/localization-api'
 import { PersonApi } from '@jellyfin/sdk/lib/generated-client/api/person-api'
@@ -175,6 +176,43 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
             includeItemTypes: [BaseItemKind.Series],
             fields: extraFields,
             filters,
+        })
+
+        return await parseItemDtos(response.data.Items)
+    }
+
+    const getGenres = async (itemKind: BaseItemKind) => {
+        const genreApi = new GenreApi(api.configuration)
+        const response = await genreApi.getGenres({
+            userId,
+            limit: JELLYFIN_MAX_LIMIT,
+            includeItemTypes: [itemKind],
+            sortBy: [ItemSortBy.SortName],
+            sortOrder: [SortOrder.Ascending],
+        })
+
+        return await parseItemDtos(response.data.Items)
+    }
+
+    const getItemsByGenre = async (
+        genreId: string,
+        itemKind: BaseItemKind,
+        startIndex = 0,
+        limit = 36,
+        sortBy: ItemSortBy[] = [ItemSortBy.DateCreated],
+        sortOrder: SortOrder[] = [SortOrder.Descending]
+    ) => {
+        const libraryApi = new LibraryApi(api.configuration)
+        const response = await libraryApi.getItems({
+            userId,
+            startIndex,
+            limit,
+            sortBy,
+            sortOrder,
+            recursive: true,
+            includeItemTypes: [itemKind],
+            genreIds: [genreId],
+            fields: extraFields,
         })
 
         return await parseItemDtos(response.data.Items)
@@ -1081,6 +1119,8 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         loginToJellyfin,
         getMovies,
         getSeries,
+        getGenres,
+        getItemsByGenre,
         getCollections,
         getPlaylists,
         getUserViews,

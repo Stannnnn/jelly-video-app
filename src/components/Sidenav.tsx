@@ -143,7 +143,16 @@ export const Sidenav = (props: { username: string }) => {
                                     </NavLink>
                                 </li>
                                 <li>
-                                    <NavLink to={buildUrlWithSavedFilters('/series')} onClick={closeSidenav} end>
+                                    <NavLink
+                                        to={buildUrlWithSavedFilters('/series')}
+                                        onClick={closeSidenav}
+                                        end
+                                        className={({ isActive }) =>
+                                            isActive || location.pathname.startsWith('/series/genre/')
+                                                ? 'active'
+                                                : undefined
+                                        }
+                                    >
                                         Series
                                     </NavLink>
                                 </li>
