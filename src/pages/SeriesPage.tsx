@@ -1,6 +1,6 @@
 import { ItemSortBy, SortOrder } from '@jellyfin/sdk/lib/generated-client'
 import { ChevronDownIcon } from '@primer/octicons-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { MediaItem } from '../api/jellyfin'
 import { Loader } from '../components/Loader'
@@ -14,10 +14,12 @@ import { useJellyfinMediaItem } from '../hooks/Jellyfin/useJellyfinMediaItem'
 import { useJellyfinSeasons } from '../hooks/Jellyfin/useJellyfinSeasons'
 import { useJellyfinSimilarItems } from '../hooks/Jellyfin/useJellyfinSimilarItems'
 import { useJellyfinSpecials } from '../hooks/Jellyfin/useJellyfinSpecials'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 import './MediaPages.css'
 
 export const SeriesPage = () => {
     const { id } = useParams<{ id: string }>()
+    const seriesPageRef = useRef<HTMLDivElement>(null)
 
     const [selectedSeasonId, setSelectedSeasonId] = useState<string | null>(null)
     const [uiSortBy, setUiSortBy] = useState<ItemSortBy>(ItemSortBy.IndexNumber)
@@ -25,8 +27,11 @@ export const SeriesPage = () => {
     const [sortOrder, setSortOrder] = useState<SortOrder[]>([SortOrder.Descending])
 
     const { mediaItem: series, isLoading: isLoadingSeries, error: seriesError } = useJellyfinMediaItem(id)
+    const { portrait: portraitColumns, square: squareColumns } = useGridColumnCounts(seriesPageRef, !!series)
     const { people, isLoading: isLoadingCastCrew } = useJellyfinCastCrew(id)
-    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(id)
+    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(id, 18)
+    const recommendedItemCount = Math.min(portraitColumns * 2, 18)
+    const castCrewItemCount = Math.min(squareColumns * 2, 24)
 
     // Reset selected season when series changes
     useEffect(() => {
@@ -79,7 +84,7 @@ export const SeriesPage = () => {
     }
 
     return (
-        <div className="media-page series">
+        <div className="media-page series" ref={seriesPageRef}>
             <MediaInfo item={series} />
             <div className="media-content">
                 <div className="section options">
@@ -134,7 +139,12 @@ export const SeriesPage = () => {
                         )}
                     </div>
                     {!isLoadingSeasons && !seasonsError && (
-                        <MediaList items={episodes || []} isLoading={isLoadingEpisodes} type="episode" />
+                        <MediaList
+                            items={episodes || []}
+                            isLoading={isLoadingEpisodes}
+                            type="episode"
+                            loadingRows={2}
+                        />
                     )}
                 </div>
                 {(isLoadingSpecials || (specials && specials.length > 0)) && (
@@ -142,7 +152,7 @@ export const SeriesPage = () => {
                         <div className="container">
                             <div className="title">Specials</div>
                         </div>
-                        <MediaList items={specials} isLoading={isLoadingSpecials} type="specials" />
+                        <MediaList items={specials} isLoading={isLoadingSpecials} type="specials" loadingRows={1} />
                     </div>
                 )}
                 {(isLoadingCastCrew || (people && people.length > 0)) && (
@@ -150,7 +160,12 @@ export const SeriesPage = () => {
                         <div className="container">
                             <div className="title">Cast & Crew</div>
                         </div>
-                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" />
+                        <MediaList
+                            items={people?.slice(0, castCrewItemCount)}
+                            isLoading={isLoadingCastCrew}
+                            type="person"
+                            loadingItemCount={castCrewItemCount}
+                        />
                     </div>
                 )}
                 {(isLoadingSimilar || (similarItems && similarItems.length > 0)) && (
@@ -158,7 +173,12 @@ export const SeriesPage = () => {
                         <div className="container">
                             <div className="title">Recommended</div>
                         </div>
-                        <MediaList items={similarItems} isLoading={isLoadingSimilar} type="series" />
+                        <MediaList
+                            items={similarItems?.slice(0, recommendedItemCount)}
+                            isLoading={isLoadingSimilar}
+                            type="series"
+                            loadingItemCount={recommendedItemCount}
+                        />
                     </div>
                 )}
             </div>

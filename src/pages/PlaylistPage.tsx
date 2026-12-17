@@ -41,6 +41,7 @@ export const PlaylistPage = () => {
                         type="mixedSmall"
                         loadMore={loadMore}
                         playParentId={id}
+                        loadingRows={1}
                     />
                     {childrenError && <div className="error">{childrenError || 'Playlist items not found'}</div>}
                 </div>
@@ -49,7 +50,7 @@ export const PlaylistPage = () => {
                         <div className="container">
                             <div className="title">Cast & Crew</div>
                         </div>
-                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" />
+                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" loadingRows={1} />
                     </div>
                 )}
             </div>

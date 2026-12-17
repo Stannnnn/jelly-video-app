@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { Loader } from '../components/Loader'
 import { MediaFooter } from '../components/MediaFooter'
@@ -7,15 +8,19 @@ import { useJellyfinCastCrew } from '../hooks/Jellyfin/useJellyfinCastCrew'
 import { useJellyfinMediaItem } from '../hooks/Jellyfin/useJellyfinMediaItem'
 import { useJellyfinSimilarItems } from '../hooks/Jellyfin/useJellyfinSimilarItems'
 import { useJellyfinSpecials } from '../hooks/Jellyfin/useJellyfinSpecials'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 import './MediaPages.css'
 
 export const MoviePage = () => {
     const { id } = useParams<{ id: string }>()
-
+    const moviePageRef = useRef<HTMLDivElement>(null)
     const { mediaItem: movie, isLoading, error } = useJellyfinMediaItem(id)
+    const { portrait: portraitColumns, square: squareColumns } = useGridColumnCounts(moviePageRef, !!movie)
     const { specials, isLoading: isLoadingSpecials } = useJellyfinSpecials(id)
     const { people, isLoading: isLoadingCastCrew } = useJellyfinCastCrew(id)
-    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(id)
+    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(id, 18)
+    const recommendedItemCount = Math.min(portraitColumns * 2, 18)
+    const castCrewItemCount = Math.min(squareColumns * 2, 24)
 
     if (isLoading) {
         return <Loader />
@@ -26,7 +31,7 @@ export const MoviePage = () => {
     }
 
     return (
-        <div className="media-page movie">
+        <div className="media-page movie" ref={moviePageRef}>
             <MediaInfo item={movie} />
             <div className="media-content">
                 {(isLoadingSpecials || (specials && specials.length > 0)) && (
@@ -34,7 +39,7 @@ export const MoviePage = () => {
                         <div className="container">
                             <div className="title">Specials</div>
                         </div>
-                        <MediaList items={specials} isLoading={isLoadingSpecials} type="specials" />
+                        <MediaList items={specials} isLoading={isLoadingSpecials} type="specials" loadingRows={1} />
                     </div>
                 )}
                 {(isLoadingCastCrew || (people && people.length > 0)) && (
@@ -42,7 +47,12 @@ export const MoviePage = () => {
                         <div className="container">
                             <div className="title">Cast & Crew</div>
                         </div>
-                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" />
+                        <MediaList
+                            items={people?.slice(0, castCrewItemCount)}
+                            isLoading={isLoadingCastCrew}
+                            type="person"
+                            loadingItemCount={castCrewItemCount}
+                        />
                     </div>
                 )}
                 {(isLoadingSimilar || (similarItems && similarItems.length > 0)) && (
@@ -50,7 +60,12 @@ export const MoviePage = () => {
                         <div className="container">
                             <div className="title">Recommended</div>
                         </div>
-                        <MediaList items={similarItems} isLoading={isLoadingSimilar} type="movie" />
+                        <MediaList
+                            items={similarItems?.slice(0, recommendedItemCount)}
+                            isLoading={isLoadingSimilar}
+                            type="movie"
+                            loadingItemCount={recommendedItemCount}
+                        />
                     </div>
                 )}
             </div>

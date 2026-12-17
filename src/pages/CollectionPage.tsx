@@ -40,6 +40,7 @@ export const CollectionPage = () => {
                         isLoading={isLoadingChildren}
                         type="collection"
                         loadMore={loadMore}
+                        loadingRows={1}
                         // playParentId={id}
                     />
                     {childrenError && <div className="error">{childrenError || 'Collection items not found'}</div>}
@@ -49,7 +50,7 @@ export const CollectionPage = () => {
                         <div className="container">
                             <div className="title">Cast & Crew</div>
                         </div>
-                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" />
+                        <MediaList items={people} isLoading={isLoadingCastCrew} type="person" loadingRows={1} />
                     </div>
                 )}
             </div>

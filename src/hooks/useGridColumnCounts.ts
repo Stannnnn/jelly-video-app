@@ -4,6 +4,7 @@ import type { RefObject } from 'react'
 type GridColumnCounts = {
     portrait: number
     landscape: number
+    square: number
 }
 
 const countColumns = (grid: HTMLElement) => {
@@ -14,7 +15,9 @@ const getGridColumnCount = (container: HTMLElement, layout: keyof GridColumnCoun
     const gridSelector =
         layout === 'portrait'
             ? '.media-list:has(.media-item.portrait) .virtuoso-grid-list, .media-list:has(.media-item > .skeleton-loading.portrait) .virtuoso-grid-list'
-            : '.media-list:has(.media-item.landscape) .virtuoso-grid-list, .media-list:has(.media-item > .skeleton-loading.landscape) .virtuoso-grid-list'
+            : layout === 'landscape'
+              ? '.media-list:has(.media-item.landscape) .virtuoso-grid-list, .media-list:has(.media-item > .skeleton-loading.landscape) .virtuoso-grid-list'
+              : '.media-list:has(.media-item.square) .virtuoso-grid-list, .media-list:has(.media-item > .skeleton-loading.square) .virtuoso-grid-list'
     const grid = container.querySelector<HTMLElement>(gridSelector)
     if (!grid) return 0
 
@@ -52,24 +55,30 @@ export const useGridColumnCount = <T extends HTMLElement>(
     return columnCount
 }
 
-export const useGridColumnCounts = <T extends HTMLElement>(containerRef: RefObject<T | null>) => {
-    const [columns, setColumns] = useState<GridColumnCounts>({ portrait: 6, landscape: 6 })
+export const useGridColumnCounts = <T extends HTMLElement>(containerRef: RefObject<T | null>, enabled = true) => {
+    const [columns, setColumns] = useState<GridColumnCounts>({ portrait: 6, landscape: 6, square: 6 })
 
     useLayoutEffect(() => {
         const container = containerRef.current
-        if (!container) return
+        if (!container || !enabled) return
 
         const updateColumns = () => {
             const portrait = getGridColumnCount(container, 'portrait')
             const landscape = getGridColumnCount(container, 'landscape')
+            const square = getGridColumnCount(container, 'square')
 
             setColumns(current => {
                 const next = {
                     portrait: portrait || current.portrait,
                     landscape: landscape || current.landscape,
+                    square: square || current.square,
                 }
 
-                return next.portrait === current.portrait && next.landscape === current.landscape ? current : next
+                return next.portrait === current.portrait &&
+                    next.landscape === current.landscape &&
+                    next.square === current.square
+                    ? current
+                    : next
             })
         }
 
@@ -78,7 +87,7 @@ export const useGridColumnCounts = <T extends HTMLElement>(containerRef: RefObje
         updateColumns()
 
         return () => observer.disconnect()
-    }, [containerRef])
+    }, [containerRef, enabled])
 
     return columns
 }

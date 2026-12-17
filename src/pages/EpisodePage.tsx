@@ -35,6 +35,7 @@ export const EpisodePage = () => {
                         items={seasonEpisodes || []}
                         isLoading={isLoadingEpisodes}
                         type="episode"
+                        loadingRows={2}
                     />
                 </div>
             </div>

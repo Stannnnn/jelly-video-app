@@ -790,7 +790,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
                 seen.add(p.Id!)
                 return true
             })
-            .slice(0, 16)
+            .slice(0, 24)
             .map(p => ({
                 Id: p.Id!,
                 Name: p.Name || '',
@@ -888,7 +888,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return availability.filter((person): person is MediaItem => person !== null)
     }
 
-    const getSimilarItems = async (itemId: string, limit = 12) => {
+    const getSimilarItems = async (itemId: string, limit = 18) => {
         const libraryApi = new LibraryApi(api.configuration)
         const response = await libraryApi.getSimilarItems({
             itemId,
@@ -897,7 +897,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
             fields: extraFields,
         })
 
-        return (await parseItemDtos(response.data.Items)).slice(0, 12)
+        return (await parseItemDtos(response.data.Items)).slice(0, 18)
     }
 
     const addToCollection = async (collectionId: string, items: MediaItem[]) => {

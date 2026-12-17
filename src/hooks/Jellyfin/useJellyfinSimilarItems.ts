@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContext'
 
-export const useJellyfinSimilarItems = (itemId: string | undefined, limit = 12) => {
+export const useJellyfinSimilarItems = (itemId: string | undefined, limit = 18) => {
     const api = useJellyfinContext()
 
     const { data, isFetching, isPending, error } = useQuery({
