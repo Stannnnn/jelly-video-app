@@ -41,10 +41,10 @@ export const useJellyfinSearchDetailed = (searchQuery: string | undefined) => {
             if (navigator.onLine) {
                 // Fetch each type separately with specific limits
                 const [movies, series, collections, persons] = await Promise.all([
-                    api.searchItems(debouncedSearchQuery, 12, [BaseItemKind.Movie]),
-                    api.searchItems(debouncedSearchQuery, 12, [BaseItemKind.Series]),
-                    api.searchItems(debouncedSearchQuery, 12, [BaseItemKind.BoxSet]),
-                    api.searchPeople(debouncedSearchQuery, 16),
+                    api.searchItems(debouncedSearchQuery, 19, [BaseItemKind.Movie]),
+                    api.searchItems(debouncedSearchQuery, 19, [BaseItemKind.Series]),
+                    api.searchItems(debouncedSearchQuery, 19, [BaseItemKind.BoxSet]),
+                    api.searchPeople(debouncedSearchQuery, 25),
                 ])
 
                 return {

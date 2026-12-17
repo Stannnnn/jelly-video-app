@@ -1,14 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Loader } from '../components/Loader'
 import { MediaList } from '../components/MediaList'
 import { usePageTitle } from '../context/PageTitleContext/PageTitleContext'
 import { useJellyfinSearchDetailed } from '../hooks/Jellyfin/useJellyfinSearchDetailed'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 
 export const SearchResults = () => {
     const { query } = useParams<{ query: string }>()
     const { setPageTitle } = usePageTitle()
     const { results, loading, error } = useJellyfinSearchDetailed(query)
+    const searchResultsRef = useRef<HTMLDivElement>(null)
+    const { portrait: portraitColumns, square: squareColumns } = useGridColumnCounts(searchResultsRef, !loading)
+    const portraitItemCount = Math.min(portraitColumns * 2, 18)
+    const personItemCount = Math.min(squareColumns * 2, 24)
 
     useEffect(() => {
         if (query) {
@@ -23,18 +28,18 @@ export const SearchResults = () => {
     if (!query) return <div>Enter a search query to see results.</div>
 
     return (
-        <div className="search-results-page">
+        <div className="search-results-page" ref={searchResultsRef}>
             {results.movies.length > 0 && (
                 <div className="section movies">
                     <div className="container">
                         <div className="title">Movies</div>
-                        {results.movies.length >= 12 && (
+                        {results.movies.length > portraitItemCount && (
                             <Link to={`/search/${encodeURIComponent(query)}/movies`} className="see-more noSelect">
                                 See more
                             </Link>
                         )}
                     </div>
-                    <MediaList items={results.movies} isLoading={loading} type="movie" />
+                    <MediaList items={results.movies.slice(0, portraitItemCount)} isLoading={loading} type="movie" />
                 </div>
             )}
 
@@ -42,13 +47,13 @@ export const SearchResults = () => {
                 <div className="section series">
                     <div className="container">
                         <div className="title">Series</div>
-                        {results.series.length >= 12 && (
+                        {results.series.length > portraitItemCount && (
                             <Link to={`/search/${encodeURIComponent(query)}/series`} className="see-more noSelect">
                                 See more
                             </Link>
                         )}
                     </div>
-                    <MediaList items={results.series} isLoading={loading} type="series" />
+                    <MediaList items={results.series.slice(0, portraitItemCount)} isLoading={loading} type="series" />
                 </div>
             )}
 
@@ -56,13 +61,17 @@ export const SearchResults = () => {
                 <div className="section collections">
                     <div className="container">
                         <div className="title">Collections</div>
-                        {results.collections.length >= 12 && (
+                        {results.collections.length > portraitItemCount && (
                             <Link to={`/search/${encodeURIComponent(query)}/collections`} className="see-more noSelect">
                                 See more
                             </Link>
                         )}
                     </div>
-                    <MediaList items={results.collections} isLoading={loading} type="collection" />
+                    <MediaList
+                        items={results.collections.slice(0, portraitItemCount)}
+                        isLoading={loading}
+                        type="collection"
+                    />
                 </div>
             )}
 
@@ -70,13 +79,18 @@ export const SearchResults = () => {
                 <div className="section persons">
                     <div className="container">
                         <div className="title">People</div>
-                        {results.persons.length >= 16 && (
+                        {results.persons.length > personItemCount && (
                             <Link to={`/search/${encodeURIComponent(query)}/persons`} className="see-more noSelect">
                                 See more
                             </Link>
                         )}
                     </div>
-                    <MediaList items={results.persons} isLoading={loading} type="person" hideSubtitle={true} />
+                    <MediaList
+                        items={results.persons.slice(0, personItemCount)}
+                        isLoading={loading}
+                        type="person"
+                        hideSubtitle={true}
+                    />
                 </div>
             )}
 

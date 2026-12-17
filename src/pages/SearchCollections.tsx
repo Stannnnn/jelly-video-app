@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { Loader } from '../components/Loader'
 import { MediaList } from '../components/MediaList'
 import { usePageTitle } from '../context/PageTitleContext/PageTitleContext'
 import { useJellyfinSearchCollectionsData } from '../hooks/Jellyfin/Infinite/useJellyfinSearchCollectionsData'
@@ -18,15 +17,20 @@ export const SearchCollections = () => {
         return () => setPageTitle('')
     }, [query, setPageTitle])
 
-    if (isLoading && items.length === 0) return <Loader />
     if (error) return <div>{error}</div>
     if (!query) return <div>Enter a search query to see results.</div>
 
     return (
-        <div className="search-results-page">
+        <div className="search-results-media">
             <div className="search-content">
                 {(isLoading || items.length > 0) && (
-                    <MediaList items={items} isLoading={isLoading} type="collection" loadMore={loadMore} />
+                    <MediaList
+                        items={items}
+                        isLoading={isLoading}
+                        type="collection"
+                        loadMore={loadMore}
+                        loadingRows={1}
+                    />
                 )}
 
                 {items.length === 0 && !isLoading && <div>No collections found for '{query}'.</div>}
