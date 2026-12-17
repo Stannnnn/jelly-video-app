@@ -5,7 +5,7 @@ import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContex
 export const useJellyfinUserViews = () => {
     const api = useJellyfinContext()
 
-    const { data, isLoading, error } = useQuery<MediaItem[]>({
+    const { data, isLoading, isFetching, error } = useQuery<MediaItem[]>({
         queryKey: ['user-views'],
         queryFn: () => api.getUserViews(),
     })
@@ -13,6 +13,7 @@ export const useJellyfinUserViews = () => {
     return {
         views: data || [],
         isLoading,
+        isFetching,
         error: error ? (error as Error).message : null,
     }
 }

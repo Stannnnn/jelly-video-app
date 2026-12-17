@@ -6,7 +6,7 @@ import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContex
 export const useJellyfinRecentlyAddedMovies = (startIndex = 0, limit = 18, enabled = true) => {
     const api = useJellyfinContext()
 
-    const { data, isLoading, error } = useQuery<MediaItem[], Error>({
+    const { data, isLoading, isFetching, error } = useQuery<MediaItem[], Error>({
         queryKey: ['recentlyAddedMovies', startIndex, limit],
         queryFn: async () => {
             return await api.getRecentlyAdded(startIndex, limit, BaseItemKind.Movie)
@@ -17,6 +17,7 @@ export const useJellyfinRecentlyAddedMovies = (startIndex = 0, limit = 18, enabl
     return {
         recentlyAddedMovies: data,
         isLoading,
+        isFetching,
         error: error ? error.message : null,
     }
 }

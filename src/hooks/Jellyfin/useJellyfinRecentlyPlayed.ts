@@ -5,7 +5,7 @@ import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContex
 export const useJellyfinRecentlyPlayed = (startIndex = 0, limit = 12) => {
     const api = useJellyfinContext()
 
-    const { data, isLoading, error } = useQuery<MediaItem[], Error>({
+    const { data, isLoading, isFetching, error } = useQuery<MediaItem[], Error>({
         queryKey: ['recentlyPlayed', startIndex, limit],
         queryFn: async () => {
             return await api.getRecentlyPlayed(startIndex, limit)
@@ -15,6 +15,7 @@ export const useJellyfinRecentlyPlayed = (startIndex = 0, limit = 12) => {
     return {
         recentlyPlayed: data,
         isLoading,
+        isFetching,
         error: error ? error.message : null,
     }
 }

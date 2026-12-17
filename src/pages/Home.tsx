@@ -1,5 +1,5 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client'
-import { useQueries } from '@tanstack/react-query'
+import { useIsRestoring, useQueries } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { HorizontalScroller } from '../components/HorizontalScroller'
@@ -7,48 +7,59 @@ import { MediaList } from '../components/MediaList'
 import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useSidenavContext } from '../context/SidenavContext/SidenavContext'
-import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
 import { useJellyfinRecentlyPlayed } from '../hooks/Jellyfin/useJellyfinRecentlyPlayed'
 import { useJellyfinSuggestions } from '../hooks/Jellyfin/useJellyfinSuggestions'
 import { useJellyfinUserViews } from '../hooks/Jellyfin/useJellyfinUserViews'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 
 const MAX_HOME_SECTION_ITEMS = 18
 
 export const Home = () => {
     const { combineHomeSections } = usePlaybackContext()
     const { enableLibraries } = useSidenavContext()
+    const isRestoring = useIsRestoring()
     const homeRef = useRef<HTMLDivElement>(null)
     const { portrait: portraitColumns, landscape: landscapeColumns } = useGridColumnCounts(homeRef)
     const portraitItemCount = Math.min(portraitColumns * 2, MAX_HOME_SECTION_ITEMS)
     const landscapeItemCount = Math.min(landscapeColumns * 2, MAX_HOME_SECTION_ITEMS)
     const api = useJellyfinContext()
-    const { views: libraries, isLoading: isLoadingLibraries, error: errorLibraries } = useJellyfinUserViews()
+    const {
+        views: libraries,
+        isLoading: isLoadingLibraries,
+        isFetching: isFetchingLibraries,
+        error: errorLibraries,
+    } = useJellyfinUserViews()
     const {
         recentlyPlayed,
         isLoading: isLoadingRecentlyPlayed,
+        isFetching: isFetchingRecentlyPlayed,
         error: errorRecentlyPlayed,
     } = useJellyfinRecentlyPlayed()
     const {
         nextUp,
         isLoading: isLoadingNextUp,
+        isFetching: isFetchingNextUp,
         error: errorNextUp,
     } = useJellyfinNextUp(0, combineHomeSections ? 12 : MAX_HOME_SECTION_ITEMS + 1)
     const {
         recentlyAddedMovies,
         isLoading: isLoadingMovies,
+        isFetching: isFetchingMovies,
         error: errorMovies,
     } = useJellyfinRecentlyAddedMovies(0, MAX_HOME_SECTION_ITEMS + 1, !enableLibraries)
     const {
         recentlyAddedSeries,
         isLoading: isLoadingSeries,
+        isFetching: isFetchingSeries,
         error: errorSeries,
     } = useJellyfinRecentlyAddedSeries(0, MAX_HOME_SECTION_ITEMS + 1, !enableLibraries)
     const {
         suggestions,
         isLoading: isLoadingSuggestions,
+        isFetching: isFetchingSuggestions,
         error: errorSuggestions,
     } = useJellyfinSuggestions(0, MAX_HOME_SECTION_ITEMS + 1)
     const splitLibraries = libraries.filter(
@@ -71,6 +82,7 @@ export const Home = () => {
         library,
         items: splitLibraryQueries[index]?.data,
         isLoading: splitLibraryQueries[index]?.isLoading ?? false,
+        isFetching: splitLibraryQueries[index]?.isFetching ?? false,
     }))
 
     const error =
@@ -87,11 +99,19 @@ export const Home = () => {
 
     const isHomeLoading =
         isLoadingRecentlyPlayed ||
+        isFetchingRecentlyPlayed ||
         isLoadingMovies ||
+        isFetchingMovies ||
         isLoadingSeries ||
+        isFetchingSeries ||
         isLoadingNextUp ||
+        isFetchingNextUp ||
         isLoadingSuggestions ||
-        (enableLibraries && (isLoadingLibraries || splitLibrarySections.some(section => section.isLoading)))
+        isFetchingSuggestions ||
+        (enableLibraries &&
+            (isLoadingLibraries ||
+                isFetchingLibraries ||
+                splitLibrarySections.some(section => section.isLoading || section.isFetching)))
 
     const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])]
     const isCombinedWatchLoading = isLoadingRecentlyPlayed || isLoadingNextUp
@@ -103,10 +123,11 @@ export const Home = () => {
             : (recentlyAddedMovies?.length ?? 0) > 0 || (recentlyAddedSeries?.length ?? 0) > 0) ||
         (nextUp?.length ?? 0) > 0 ||
         (suggestions?.length ?? 0) > 0
+    const hasCheckedHomeContent = !isRestoring && !isHomeLoading
 
     return (
         <div className="home-page" ref={homeRef}>
-            {!isHomeLoading && !hasHomeContent ? (
+            {hasCheckedHomeContent && !hasHomeContent ? (
                 <div className="empty">There's nothing to watch here just yet</div>
             ) : (
                 <>

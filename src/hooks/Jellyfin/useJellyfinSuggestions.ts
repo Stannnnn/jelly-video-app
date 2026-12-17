@@ -5,7 +5,7 @@ import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContex
 export const useJellyfinSuggestions = (startIndex = 0, limit = 18) => {
     const api = useJellyfinContext()
 
-    const { data, isLoading, error } = useQuery<MediaItem[], Error>({
+    const { data, isLoading, isFetching, error } = useQuery<MediaItem[], Error>({
         queryKey: ['suggestions', startIndex, limit],
         queryFn: async () => {
             return await api.getSuggestions(startIndex, limit)
@@ -16,6 +16,7 @@ export const useJellyfinSuggestions = (startIndex = 0, limit = 18) => {
     return {
         suggestions: data,
         isLoading,
+        isFetching,
         error: error ? error.message : null,
     }
 }
