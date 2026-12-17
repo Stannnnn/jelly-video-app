@@ -1,5 +1,5 @@
-import { BrowseState, useFilterContext } from '../context/FilterContext/FilterContext'
 import { MediaList } from '../components/MediaList'
+import { BrowseState, useFilterContext } from '../context/FilterContext/FilterContext'
 import { useJellyfinMoviesData } from '../hooks/Jellyfin/Infinite/useJellyfinMoviesData'
 import { MovieGenres } from './MovieGenres'
 
@@ -14,7 +14,7 @@ const MovieList = () => {
 
     return (
         <div className="movies-page">
-            <MediaList items={items} isLoading={isLoading} type="movie" loadMore={loadMore} />
+            <MediaList items={items} isLoading={isLoading} type="movie" loadMore={loadMore} loadingRows={1} />
             {error && <div className="error">{error}</div>}
         </div>
     )

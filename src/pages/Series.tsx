@@ -14,7 +14,7 @@ const SeriesList = () => {
 
     return (
         <div className="series-page">
-            <MediaList items={items} isLoading={isLoading} type="series" loadMore={loadMore} />
+            <MediaList items={items} isLoading={isLoading} type="series" loadMore={loadMore} loadingRows={1} />
             {error && <div className="error">{error}</div>}
         </div>
     )

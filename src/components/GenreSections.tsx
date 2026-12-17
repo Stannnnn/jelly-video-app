@@ -1,13 +1,18 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client'
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 import { MediaList } from './MediaList'
 
-const ITEMS_PER_GENRE = 6
+const MAX_ITEMS_PER_GENRE = 18
 
 export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind; mediaType: 'movie' | 'series' }) => {
     const api = useJellyfinContext()
+    const mediaGenresRef = useRef<HTMLDivElement>(null)
+    const { portrait: rowCapacity } = useGridColumnCounts(mediaGenresRef)
+    const visibleItemCount = Math.min(rowCapacity, MAX_ITEMS_PER_GENRE)
     const {
         data: genres,
         isLoading: isLoadingGenres,
@@ -19,7 +24,7 @@ export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind;
     const genreQueries = useQueries({
         queries: (genres ?? []).map(genre => ({
             queryKey: ['genreItems', genre.Id, itemKind, 'section'],
-            queryFn: () => api.getItemsByGenre(genre.Id, itemKind, 0, ITEMS_PER_GENRE + 1),
+            queryFn: () => api.getItemsByGenre(genre.Id, itemKind, 0, MAX_ITEMS_PER_GENRE + 1),
         })),
     })
 
@@ -30,12 +35,12 @@ export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind;
 
     if (isLoadingGenres && !genres) {
         return (
-            <div className="media-genres-row">
+            <div className="media-genres-row" ref={mediaGenresRef}>
                 <div className="section">
                     <div className="container">
                         <div className="title">Genres</div>
                     </div>
-                    <MediaList items={[]} isLoading={true} type={mediaType} />
+                    <MediaList items={[]} isLoading={true} type={mediaType} loadingItemCount={visibleItemCount} />
                 </div>
             </div>
         )
@@ -46,7 +51,7 @@ export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind;
     }
 
     return (
-        <div className="media-genres-row">
+        <div className="media-genres-row" ref={mediaGenresRef}>
             {genres?.map((genre, index) => {
                 const query = genreQueries[index]
                 const items = query?.data
@@ -58,7 +63,7 @@ export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind;
                     <div className="section" key={genre.Id}>
                         <div className="container">
                             <div className="title">{genre.Name}</div>
-                            {items && items.length > ITEMS_PER_GENRE && (
+                            {items && items.length > visibleItemCount && (
                                 <Link
                                     to={`/${mediaType === 'movie' ? 'movies' : 'series'}/genre/${encodeURIComponent(genre.Id)}`}
                                     className="see-more noSelect"
@@ -68,9 +73,10 @@ export const GenreSections = ({ itemKind, mediaType }: { itemKind: BaseItemKind;
                             )}
                         </div>
                         <MediaList
-                            items={items?.slice(0, ITEMS_PER_GENRE)}
+                            items={items?.slice(0, visibleItemCount)}
                             isLoading={query?.isLoading ?? true}
                             type={mediaType}
+                            loadingItemCount={visibleItemCount}
                         />
                     </div>
                 )

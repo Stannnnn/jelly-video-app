@@ -6,7 +6,7 @@ export const Suggestions = () => {
 
     return (
         <div className="suggestions-page">
-            <MediaList items={items} isLoading={isLoading} type="mixedPortrait" loadMore={loadMore} />
+            <MediaList items={items} isLoading={isLoading} type="mixedPortrait" loadMore={loadMore} loadingRows={1} />
             {error && <div className="error">{error}</div>}
         </div>
     )

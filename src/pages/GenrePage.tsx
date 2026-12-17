@@ -57,6 +57,7 @@ export const GenrePage = ({ itemKind, mediaType }: { itemKind: BaseItemKind; med
                 isLoading={isLoading || isLoadingGenres || !genre}
                 type={mediaType}
                 loadMore={loadMore}
+                loadingRows={1}
             />
         </div>
     )

@@ -27,7 +27,13 @@ export const Favorites = () => {
 
     return (
         <div className="favorites-page">
-            <MediaList items={items} isLoading={isLoading} type={getMediaListType()} loadMore={loadMore} />
+            <MediaList
+                items={items}
+                isLoading={isLoading}
+                type={getMediaListType()}
+                loadMore={loadMore}
+                loadingRows={1}
+            />
             {error && <div className="error">{error}</div>}
         </div>
     )

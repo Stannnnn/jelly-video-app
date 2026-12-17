@@ -673,6 +673,7 @@ body.lockscroll {
 
 .media-genres-row > .section {
     margin-bottom: 40px;
+    min-height: 310px;
 }
 
 .home-page > .section:last-of-type,

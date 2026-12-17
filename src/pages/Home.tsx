@@ -1,11 +1,13 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client'
 import { useQueries } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { HorizontalScroller } from '../components/HorizontalScroller'
 import { MediaList } from '../components/MediaList'
 import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useSidenavContext } from '../context/SidenavContext/SidenavContext'
+import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
@@ -13,9 +15,15 @@ import { useJellyfinRecentlyPlayed } from '../hooks/Jellyfin/useJellyfinRecently
 import { useJellyfinSuggestions } from '../hooks/Jellyfin/useJellyfinSuggestions'
 import { useJellyfinUserViews } from '../hooks/Jellyfin/useJellyfinUserViews'
 
+const MAX_HOME_SECTION_ITEMS = 18
+
 export const Home = () => {
     const { combineHomeSections } = usePlaybackContext()
     const { enableLibraries } = useSidenavContext()
+    const homeRef = useRef<HTMLDivElement>(null)
+    const { portrait: portraitColumns, landscape: landscapeColumns } = useGridColumnCounts(homeRef)
+    const portraitItemCount = Math.min(portraitColumns * 2, MAX_HOME_SECTION_ITEMS)
+    const landscapeItemCount = Math.min(landscapeColumns * 2, MAX_HOME_SECTION_ITEMS)
     const api = useJellyfinContext()
     const { views: libraries, isLoading: isLoadingLibraries, error: errorLibraries } = useJellyfinUserViews()
     const {
@@ -23,18 +31,26 @@ export const Home = () => {
         isLoading: isLoadingRecentlyPlayed,
         error: errorRecentlyPlayed,
     } = useJellyfinRecentlyPlayed()
-    const { nextUp, isLoading: isLoadingNextUp, error: errorNextUp } = useJellyfinNextUp()
+    const {
+        nextUp,
+        isLoading: isLoadingNextUp,
+        error: errorNextUp,
+    } = useJellyfinNextUp(0, combineHomeSections ? 12 : MAX_HOME_SECTION_ITEMS + 1)
     const {
         recentlyAddedMovies,
         isLoading: isLoadingMovies,
         error: errorMovies,
-    } = useJellyfinRecentlyAddedMovies(0, 18, !enableLibraries)
+    } = useJellyfinRecentlyAddedMovies(0, MAX_HOME_SECTION_ITEMS + 1, !enableLibraries)
     const {
         recentlyAddedSeries,
         isLoading: isLoadingSeries,
         error: errorSeries,
-    } = useJellyfinRecentlyAddedSeries(0, 18, !enableLibraries)
-    const { suggestions, isLoading: isLoadingSuggestions, error: errorSuggestions } = useJellyfinSuggestions(0, 18)
+    } = useJellyfinRecentlyAddedSeries(0, MAX_HOME_SECTION_ITEMS + 1, !enableLibraries)
+    const {
+        suggestions,
+        isLoading: isLoadingSuggestions,
+        error: errorSuggestions,
+    } = useJellyfinSuggestions(0, MAX_HOME_SECTION_ITEMS + 1)
     const splitLibraries = libraries.filter(
         library => library.CollectionType === 'movies' || library.CollectionType === 'tvshows'
     )
@@ -44,7 +60,7 @@ export const Home = () => {
             queryFn: () =>
                 api.getRecentlyAdded(
                     0,
-                    18,
+                    MAX_HOME_SECTION_ITEMS + 1,
                     library.CollectionType === 'movies' ? BaseItemKind.Movie : BaseItemKind.Series,
                     library.Id
                 ),
@@ -89,7 +105,7 @@ export const Home = () => {
         (suggestions?.length ?? 0) > 0
 
     return (
-        <div className="home-page">
+        <div className="home-page" ref={homeRef}>
             {!isHomeLoading && !hasHomeContent ? (
                 <div className="empty">There's nothing to watch here just yet</div>
             ) : (
@@ -126,13 +142,18 @@ export const Home = () => {
                         <div className="section">
                             <div className="container">
                                 <div className="title">Next Up</div>
-                                {nextUp && nextUp.length >= 12 && (
+                                {nextUp && nextUp.length > landscapeItemCount && (
                                     <Link to="/next-up" className="see-more noSelect">
                                         See more
                                     </Link>
                                 )}
                             </div>
-                            <MediaList items={nextUp} isLoading={isLoadingNextUp} type="mixedSmall" />
+                            <MediaList
+                                items={nextUp?.slice(0, landscapeItemCount)}
+                                isLoading={isLoadingNextUp}
+                                type="mixedSmall"
+                                loadingItemCount={landscapeItemCount}
+                            />
                         </div>
                     )}
 
@@ -141,13 +162,18 @@ export const Home = () => {
                             <div className="section">
                                 <div className="container">
                                     <div className="title">Latest Movies</div>
-                                    {recentlyAddedMovies && recentlyAddedMovies.length >= 18 && (
+                                    {recentlyAddedMovies && recentlyAddedMovies.length > portraitItemCount && (
                                         <Link to="/recently-added-movies" className="see-more noSelect">
                                             See more
                                         </Link>
                                     )}
                                 </div>
-                                <MediaList items={recentlyAddedMovies} isLoading={isLoadingMovies} type="movie" />
+                                <MediaList
+                                    items={recentlyAddedMovies?.slice(0, portraitItemCount)}
+                                    isLoading={isLoadingMovies}
+                                    type="movie"
+                                    loadingItemCount={portraitItemCount}
+                                />
                             </div>
                         )}
 
@@ -156,13 +182,18 @@ export const Home = () => {
                             <div className="section">
                                 <div className="container">
                                     <div className="title">Latest Series</div>
-                                    {recentlyAddedSeries && recentlyAddedSeries.length >= 18 && (
+                                    {recentlyAddedSeries && recentlyAddedSeries.length > portraitItemCount && (
                                         <Link to="/recently-added-series" className="see-more noSelect">
                                             See more
                                         </Link>
                                     )}
                                 </div>
-                                <MediaList items={recentlyAddedSeries} isLoading={isLoadingSeries} type="series" />
+                                <MediaList
+                                    items={recentlyAddedSeries?.slice(0, portraitItemCount)}
+                                    isLoading={isLoadingSeries}
+                                    type="series"
+                                    loadingItemCount={portraitItemCount}
+                                />
                             </div>
                         )}
 
@@ -174,16 +205,17 @@ export const Home = () => {
                                     <div className="section" key={library.Id}>
                                         <div className="container">
                                             <div className="title">Latest {library.Name}</div>
-                                            {items && items.length >= 18 && (
+                                            {items && items.length > portraitItemCount && (
                                                 <Link to={`/library/${library.Id}`} className="see-more noSelect">
                                                     See more
                                                 </Link>
                                             )}
                                         </div>
                                         <MediaList
-                                            items={items}
+                                            items={items?.slice(0, portraitItemCount)}
                                             isLoading={isLoading}
                                             type={isMovieLibrary ? 'movie' : 'series'}
+                                            loadingItemCount={portraitItemCount}
                                         />
                                     </div>
                                 )
@@ -194,13 +226,18 @@ export const Home = () => {
                         <div className="section">
                             <div className="container">
                                 <div className="title">Suggestions</div>
-                                {suggestions && suggestions.length >= 18 && (
+                                {suggestions && suggestions.length > portraitItemCount && (
                                     <Link to="/suggestions" className="see-more noSelect">
                                         See more
                                     </Link>
                                 )}
                             </div>
-                            <MediaList items={suggestions} isLoading={isLoadingSuggestions} type="mixedPortrait" />
+                            <MediaList
+                                items={suggestions?.slice(0, portraitItemCount)}
+                                isLoading={isLoadingSuggestions}
+                                type="mixedPortrait"
+                                loadingItemCount={portraitItemCount}
+                            />
                         </div>
                     )}
                 </>

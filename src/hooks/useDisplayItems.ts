@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { MediaItem } from '../api/jellyfin'
 
+const placeholderCounts = {
+    movie: 6,
+    series: 6,
+    collection: 6,
+    playlist: 6,
+    episode: 8,
+    mixed: 10,
+    mixedPortrait: 6,
+    mixedSmall: 4,
+    specials: 4,
+    person: 16,
+}
+
 export const useDisplayItems = (
     tracks: MediaItem[],
     isLoading: boolean,
@@ -14,29 +27,17 @@ export const useDisplayItems = (
         | 'specials'
         | 'collection'
         | 'playlist'
-        | 'person'
+        | 'person',
+    loadingItemCount?: number
 ) => {
-    const placeholderCounts = {
-        movie: 6,
-        series: 6,
-        collection: 6,
-        playlist: 6,
-        episode: 8,
-        mixed: 10,
-        mixedPortrait: 6,
-        mixedSmall: 4,
-        specials: 4,
-        person: 16,
-    }
-
     const displayItems = useMemo(() => {
         if (isLoading) {
-            const count = placeholderCounts[type] || 6
+            const count = loadingItemCount ?? placeholderCounts[type] ?? 6
             return [...tracks, ...Array(count).fill({ isPlaceholder: true })]
         } else {
             return tracks
         }
-    }, [tracks, isLoading, type])
+    }, [tracks, isLoading, type, loadingItemCount])
 
     const sizeMap = useRef<{ [index: number]: number }>({})
     const rowRefs = useRef<(HTMLElement | null)[]>([])

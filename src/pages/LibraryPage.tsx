@@ -31,7 +31,13 @@ export const LibraryPage = () => {
 
     return (
         <div className="library-page">
-            <MediaList items={items || []} isLoading={isLoading} type={mediaListType} loadMore={loadMore} />
+            <MediaList
+                items={items || []}
+                isLoading={isLoading}
+                type={mediaListType}
+                loadMore={loadMore}
+                loadingRows={1}
+            />
             {error && <div className="error">{error}</div>}
         </div>
     )

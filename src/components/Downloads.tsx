@@ -78,6 +78,7 @@ export const Downloads = () => {
                 }
                 loadMore={loadMore}
                 disableActions={true}
+                loadingRows={1}
             />
         </div>
     )

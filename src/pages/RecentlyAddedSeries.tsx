@@ -6,7 +6,7 @@ export const RecentlyAddedSeries = () => {
 
     return (
         <div className="latest-series-page">
-            <MediaList items={items} isLoading={isLoading} type="series" loadMore={loadMore} />
+            <MediaList items={items} isLoading={isLoading} type="series" loadMore={loadMore} loadingRows={1} />
             {error && <div className="error">{error}</div>}
         </div>
     )

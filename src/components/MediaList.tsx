@@ -1,8 +1,9 @@
 import { CheckCircleFillIcon, HeartFillIcon } from '@primer/octicons-react'
-import { ReactNode } from 'react'
+import { ReactNode, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { VirtuosoHandle } from 'react-virtuoso'
 import { MediaItem } from '../api/jellyfin'
+import { useGridColumnCount } from '../hooks/useGridColumnCounts'
 import { useDisplayItems } from '../hooks/useDisplayItems'
 import { JellyImg } from './JellyImg'
 import { Skeleton } from './Skeleton'
@@ -28,6 +29,8 @@ export const MediaList = ({
     onRangeChange,
     overscan,
     playParentId,
+    loadingItemCount,
+    loadingRows,
 }: {
     items: MediaItem[] | undefined
     isLoading: boolean
@@ -58,8 +61,17 @@ export const MediaList = ({
     overscan?: number
     /** When set, play navigations will include this parent (playlist/collection) ID */
     playParentId?: string
+    loadingItemCount?: number
+    loadingRows?: number
 }) => {
-    const { displayItems, setRowRefs } = useDisplayItems(items, isLoading, type)
+    const mediaListRef = useRef<HTMLUListElement>(null)
+    const columnCount = useGridColumnCount(
+        mediaListRef,
+        isLoading && loadingRows !== undefined && loadingItemCount === undefined,
+        type
+    )
+    const skeletonCount = loadingItemCount ?? (loadingRows === undefined ? undefined : columnCount * loadingRows)
+    const { displayItems, setRowRefs } = useDisplayItems(items, isLoading, type, skeletonCount)
     const navigate = useNavigate()
     const { pathname } = useLocation()
     const isPlaylistPage = pathname.startsWith('/playlist/')
@@ -550,7 +562,7 @@ export const MediaList = ({
     }
 
     return (
-        <ul className="media-list noSelect">
+        <ul className="media-list noSelect" ref={mediaListRef}>
             <VirtuosoWindow
                 type={virtuosoType || 'grid'}
                 data={displayItems}

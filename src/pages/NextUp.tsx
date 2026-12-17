@@ -6,7 +6,7 @@ export const NextUp = () => {
 
     return (
         <div className="next-up-page">
-            <MediaList items={items} isLoading={isLoading} type="mixedSmall" loadMore={loadMore} />
+            <MediaList items={items} isLoading={isLoading} type="mixedSmall" loadMore={loadMore} loadingRows={1} />
             {error && <div className="error">{error}</div>}
         </div>
     )

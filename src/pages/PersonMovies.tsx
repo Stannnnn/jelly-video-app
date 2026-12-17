@@ -31,7 +31,13 @@ export const PersonMovies = () => {
                 {(isLoading || items.length > 0) && (
                     <div className="section movies">
                         <div className="title">{person?.Name} - Movies & Series</div>
-                        <MediaList items={items} isLoading={isLoading} type="mixed" loadMore={loadMore} />
+                        <MediaList
+                            items={items}
+                            isLoading={isLoading}
+                            type="mixed"
+                            loadMore={loadMore}
+                            loadingRows={1}
+                        />
                     </div>
                 )}
 
