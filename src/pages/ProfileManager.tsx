@@ -1,9 +1,16 @@
-import { PersonIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from '@primer/octicons-react'
+import { PersonIcon, PlusIcon, ShieldCheckIcon, ShieldIcon, TrashIcon } from '@primer/octicons-react'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { FormEvent, useCallback, useState } from 'react'
-import { ApiError, loginToJellyfin } from '../api/jellyfin'
+import { ApiError, initJellyfinApi, loginToJellyfin } from '../api/jellyfin'
 import { SavedProfile, addProfile, deleteProfile, getProfiles, saveProfiles } from '../utils/profileStorage'
 import './ProfileManager.css'
+
+const getErrorStatus = (error: unknown) => {
+    if (typeof error !== 'object' || error === null || !('response' in error)) return undefined
+    const response = error.response
+    if (typeof response !== 'object' || response === null || !('status' in response)) return undefined
+    return typeof response.status === 'number' ? response.status : undefined
+}
 
 const moveProfileToTop = (
     profiles: SavedProfile[],
@@ -31,6 +38,7 @@ export const ProfileManager = ({
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [validatingProfileId, setValidatingProfileId] = useState<string | null>(null)
 
     const refreshProfiles = useCallback(() => {
         const updatedProfiles = moveProfileToTop(getProfiles(), currentAuth)
@@ -38,8 +46,35 @@ export const ProfileManager = ({
         saveProfiles(updatedProfiles)
     }, [currentAuth])
 
-    const handleSwitch = (profile: SavedProfile) => {
-        if (profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl) return
+    const handleSwitch = async (profile: SavedProfile) => {
+        if (
+            validatingProfileId ||
+            (profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl)
+        )
+            return
+
+        setValidatingProfileId(profile.id)
+        setError('')
+
+        try {
+            const user = await initJellyfinApi(profile).fetchUserInfo()
+            if (user.Id !== profile.userId) {
+                setError('This profile is no longer available. Please add the profile again.')
+                return
+            }
+        } catch (validationError) {
+            const status = getErrorStatus(validationError)
+            if (status === 401 || status === 403) {
+                setError('Access denied. Please try again.')
+            } else if (status === 404) {
+                setError('The selected profile or jellyfin server could not be found.')
+            } else {
+                setError('Verification failed. Please check the server connection and try again.')
+            }
+            return
+        } finally {
+            setValidatingProfileId(null)
+        }
 
         const reorderedProfiles = moveProfileToTop(profiles, profile)
         if (reorderedProfiles !== profiles) {
@@ -56,6 +91,8 @@ export const ProfileManager = ({
     }
 
     const handleDelete = async (profile: SavedProfile) => {
+        if (validatingProfileId) return
+
         const confirmed = await ask(
             `Delete profile "${profile.username}" on ${profile.serverUrl}? This cannot be undone.`,
             {
@@ -111,14 +148,14 @@ export const ProfileManager = ({
         } catch (err) {
             if (err instanceof ApiError) {
                 if (err.response?.status === 401) {
-                    setError('Invalid credentials.')
+                    setError('Invalid credentials entered.')
                 } else if (err.response?.status === 404) {
-                    setError('Server not found.')
+                    setError('Server not found. Please check the URL.')
                 } else {
                     setError(`Login failed (status ${err.response?.status}).`)
                 }
             } else {
-                setError('Connection failed. Check URL and try again.')
+                setError('Connection failed. Please check the URL and try again.')
             }
         } finally {
             setLoading(false)
@@ -139,12 +176,19 @@ export const ProfileManager = ({
                 {profiles.map(profile => {
                     const isCurrent =
                         profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl
+                    const isValidating = validatingProfileId === profile.id
                     return (
                         <div
                             key={profile.id}
-                            className={`item noSelect ${isCurrent ? 'current' : ''}`}
+                            className={`item noSelect ${isCurrent ? 'current' : ''} ${isValidating ? 'validating' : ''}`}
                             onClick={() => handleSwitch(profile)}
-                            title={isCurrent ? 'Current profile' : `Switch to ${profile.username}`}
+                            title={
+                                isCurrent
+                                    ? 'Current profile'
+                                    : isValidating
+                                      ? 'Validating...'
+                                      : `Switch to ${profile.username}`
+                            }
                         >
                             <div className="info">
                                 <div className="avatar">
@@ -157,11 +201,16 @@ export const ProfileManager = ({
                             </div>
                             <div className="actions">
                                 {isCurrent && (
-                                    <div className="status" title="Connected">
+                                    <div className="status connected" title="Connected">
                                         <ShieldCheckIcon size={16} />
                                     </div>
                                 )}
-                                {!isCurrent && (
+                                {isValidating && (
+                                    <div className="status validating" title="Validating...">
+                                        <ShieldIcon size={16} />
+                                    </div>
+                                )}
+                                {!isCurrent && !isValidating && (
                                     <div
                                         className="delete"
                                         onClick={e => {
@@ -177,6 +226,7 @@ export const ProfileManager = ({
                         </div>
                     )
                 })}
+                {error && !showAddForm && <div className="error">{error}</div>}
             </div>
 
             {showAddForm ? (
@@ -221,7 +271,13 @@ export const ProfileManager = ({
                     {error && <div className="error">{error}</div>}
                 </form>
             ) : (
-                <button className="btn profile" onClick={() => setShowAddForm(true)}>
+                <button
+                    className="btn profile"
+                    onClick={() => {
+                        setError('')
+                        setShowAddForm(true)
+                    }}
+                >
                     <PlusIcon size={14} />
                     <span>Add Profile</span>
                 </button>

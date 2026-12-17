@@ -64,6 +64,10 @@
     background-color: var(--bg-color-tertiary);
 }
 
+.profiles-page > .listing > .item.validating {
+    background-color: var(--bg-color-secondary);
+}
+
 .profiles-page > .listing > .item > .info {
     display: flex;
     align-items: center;
@@ -128,6 +132,13 @@
 
 .profiles-page > .listing > .item > .actions > .status {
     padding: 6px;
+}
+
+.profiles-page > .listing > .item > .actions > .status.validating {
+    color: var(--font-color-secondary);
+}
+
+.profiles-page > .listing > .item > .actions > .status.connected {
     color: var(--brand-color);
 }
 
@@ -263,6 +274,7 @@
     background-color: var(--bg-color-secondary);
 }
 
+.profiles-page > .listing > .error,
 .profiles-page > .add-profile > .error {
     font-size: 0.75rem;
     font-weight: 500;
@@ -276,6 +288,7 @@
 }
 
 @supports (corner-shape: squircle) {
+    .profiles-page > .listing > .error,
     .profiles-page > .add-profile > .error {
         border-radius: 20px;
         corner-shape: squircle;
