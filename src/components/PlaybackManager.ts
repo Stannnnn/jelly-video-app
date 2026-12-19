@@ -105,6 +105,17 @@ export type PlaybackManagerProps = {
     clearOnLogout?: boolean
 }
 
+const getSessionPlayCountKey = (serverUrl: string, userId: string) =>
+    `sessionPlayCount:${JSON.stringify([serverUrl, userId])}`
+
+const readSessionPlayCount = (key: string) => {
+    const saved = localStorage.getItem(key)
+    if (!saved) return 0
+
+    const count = Number(saved)
+    return Number.isFinite(count) ? count : 0
+}
+
 type EpisodeTrackPreferences = {
     subtitle?: SubtitleTrack | null
     audio?: AudioTrack | null
@@ -118,10 +129,27 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     } = useJellyfinServerConfiguration()
 
     // Session based play count for settings page
-    const [sessionPlayCount, setSessionPlayCount] = useState(() => {
-        const saved = localStorage.getItem('sessionPlayCount')
-        return saved ? Number(saved) : 0
-    })
+    const sessionPlayCountKey = getSessionPlayCountKey(api.auth.serverUrl, api.auth.userId)
+    const [profilePlayCount, setProfilePlayCount] = useState(() => ({
+        key: sessionPlayCountKey,
+        count: readSessionPlayCount(sessionPlayCountKey),
+    }))
+    const sessionPlayCount =
+        profilePlayCount.key === sessionPlayCountKey
+            ? profilePlayCount.count
+            : readSessionPlayCount(sessionPlayCountKey)
+
+    const setSessionPlayCount = useCallback(
+        (value: number | ((previous: number) => number)) => {
+            setProfilePlayCount(current => {
+                const currentCount =
+                    current.key === sessionPlayCountKey ? current.count : readSessionPlayCount(sessionPlayCountKey)
+                const nextCount = typeof value === 'function' ? value(currentCount) : value
+                return { key: sessionPlayCountKey, count: nextCount }
+            })
+        },
+        [sessionPlayCountKey]
+    )
 
     // UI Settings
     const [rememberFilters, setRememberFilters] = useState(localStorage.getItem('rememberFilters') === 'on')
@@ -842,20 +870,17 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         return () => clearInterval(interval)
     }, [api, timePos, currentTrack, isPaused, currentMediaSourceId])
 
-    // Handle login/logout and sync to localStorage
+    // Sync active profile play count to localStorage
     useEffect(() => {
-        if (clearOnLogout || !api.auth.token) {
-            setSessionPlayCount(0)
-            localStorage.removeItem('sessionPlayCount')
-        } else if (api.auth.token) {
-            localStorage.setItem('sessionPlayCount', sessionPlayCount.toString())
+        if (profilePlayCount.key === sessionPlayCountKey) {
+            localStorage.setItem(sessionPlayCountKey, profilePlayCount.count.toString())
         }
-    }, [api.auth.token, clearOnLogout, sessionPlayCount])
+    }, [profilePlayCount, sessionPlayCountKey])
 
     // Force session play count to reset
     const resetSessionCount = () => {
         setSessionPlayCount(0)
-        localStorage.removeItem('sessionPlayCount')
+        localStorage.removeItem(sessionPlayCountKey)
     }
 
     const loadVideoAndPlay = useCallback(
@@ -979,6 +1004,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         isInitialized,
         loadVideoAndPlay,
         reportTrackStopped,
+        setSessionPlayCount,
         timePos,
         updateMediaSessionMetadata,
     ])
