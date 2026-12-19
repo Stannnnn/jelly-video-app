@@ -12,30 +12,6 @@
     width: 286px;
 }
 
-.profiles-page > .listing > .empty {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-}
-
-.profiles-page > .listing > .empty > .avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    color: var(--font-color-secondary);
-    background-color: var(--bg-color-tertiary);
-}
-
-.profiles-page > .listing > .empty > .text {
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
 .profiles-page > .listing > .item {
     position: relative;
     display: flex;

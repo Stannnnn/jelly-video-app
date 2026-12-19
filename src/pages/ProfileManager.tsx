@@ -2,7 +2,14 @@ import { PersonIcon, PlusIcon, ShieldCheckIcon, ShieldIcon, TrashIcon } from '@p
 import { ask } from '@tauri-apps/plugin-dialog'
 import { FormEvent, useCallback, useState } from 'react'
 import { ApiError, initJellyfinApi, loginToJellyfin } from '../api/jellyfin'
-import { SavedProfile, addProfile, deleteProfile, getProfiles, saveProfiles } from '../utils/profileStorage'
+import {
+    SavedProfile,
+    addProfile,
+    deleteProfile,
+    getProfiles,
+    saveProfiles,
+    syncCurrentProfile,
+} from '../utils/profileStorage'
 import './ProfileManager.css'
 
 const getErrorStatus = (error: unknown) => {
@@ -31,7 +38,10 @@ export const ProfileManager = ({
     currentAuth: { serverUrl: string; token: string; userId: string; username: string }
     onSwitch: (auth: { serverUrl: string; token: string; userId: string; username: string }) => void
 }) => {
-    const [profiles, setProfiles] = useState<SavedProfile[]>(() => moveProfileToTop(getProfiles(), currentAuth))
+    const [profiles, setProfiles] = useState<SavedProfile[]>(() => {
+        syncCurrentProfile(currentAuth)
+        return moveProfileToTop(getProfiles(), currentAuth)
+    })
     const [showAddForm, setShowAddForm] = useState(false)
     const [serverUrl, setServerUrl] = useState('')
     const [username, setUsername] = useState('')
@@ -165,14 +175,6 @@ export const ProfileManager = ({
     return (
         <div className="profiles-page">
             <div className="listing">
-                {profiles.length === 0 && !showAddForm && (
-                    <div className="empty">
-                        <div className="avatar">
-                            <PersonIcon size={16} />
-                        </div>
-                        <div className="text">No saved profiles were found</div>
-                    </div>
-                )}
                 {profiles.map(profile => {
                     const isCurrent =
                         profile.userId === currentAuth.userId && profile.serverUrl === currentAuth.serverUrl
