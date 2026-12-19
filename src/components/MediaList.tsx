@@ -289,7 +289,15 @@ export const MediaList = ({
                             height={158}
                             fallback={
                                 item.Type !== 'Episode' &&
-                                item.Type !== 'Video' && <JellyImg item={item} type="Thumb" width={280} height={158} />
+                                item.Type !== 'Video' && (
+                                    <JellyImg
+                                        item={item}
+                                        type="Thumb"
+                                        width={280}
+                                        height={158}
+                                        fallback={<JellyImg item={item} type="Primary" width={280} height={158} />}
+                                    />
+                                )
                             }
                         />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
