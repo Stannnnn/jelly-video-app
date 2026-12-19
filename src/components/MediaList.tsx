@@ -3,8 +3,8 @@ import { ReactNode, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { VirtuosoHandle } from 'react-virtuoso'
 import { MediaItem } from '../api/jellyfin'
-import { useGridColumnCount } from '../hooks/useGridColumnCounts'
 import { useDisplayItems } from '../hooks/useDisplayItems'
+import { useGridColumnCount } from '../hooks/useGridColumnCounts'
 import { JellyImg } from './JellyImg'
 import { Skeleton } from './Skeleton'
 import { DownloadedIcon, DownloadingIcon, VideoPlayIcon } from './SvgIcons'
@@ -287,6 +287,10 @@ export const MediaList = ({
                             type={item.Type === 'Episode' || item.Type === 'Video' ? 'Primary' : 'Backdrop'}
                             width={280}
                             height={158}
+                            fallback={
+                                item.Type !== 'Episode' &&
+                                item.Type !== 'Video' && <JellyImg item={item} type="Thumb" width={280} height={158} />
+                            }
                         />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
                         <div className="overlay">
