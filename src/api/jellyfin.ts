@@ -328,6 +328,31 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return await parseItemDtos(response.data.Items)
     }
 
+    const getHighlyRated = async (limit = 16) => {
+        const libraryApi = new LibraryApi(api.configuration)
+        // Runtime filtering happens after API response, requesting additional items
+        const queryLimit = Math.max(limit * 10, 100)
+        const response = await libraryApi.getItems({
+            userId,
+            limit: queryLimit,
+            recursive: true,
+            includeItemTypes: [BaseItemKind.Movie],
+            filters: [ItemFilter.IsUnplayed],
+            sortBy: [ItemSortBy.Random],
+            sortOrder: [SortOrder.Descending],
+            minCommunityRating: 7,
+            minCriticRating: 75,
+            fields: extraFields,
+            enableTotalRecordCount: false,
+        })
+
+        const minimumRuntimeTicks = 60 * 60 * 10_000_000
+        const items = await parseItemDtos(response.data.Items)
+        return items
+            .filter(item => typeof item.RunTimeTicks === 'number' && item.RunTimeTicks >= minimumRuntimeTicks)
+            .slice(0, limit)
+    }
+
     const fetchUserInfo = async () => {
         const usersApi = new UserApi(api.configuration)
         const response = await usersApi.getUserById({ userId })
@@ -1129,6 +1154,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         getNextUp,
         getSuggestions,
         getRecentlyAdded,
+        getHighlyRated,
         fetchUserInfo,
         fetchCultures,
         fetchClientIp,

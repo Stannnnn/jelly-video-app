@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MediaItem } from '../../api/jellyfin'
 import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContext'
 
-export const useJellyfinRecentlyPlayed = (startIndex = 0, limit = 12) => {
+export const useJellyfinRecentlyPlayed = (startIndex = 0, limit = 16) => {
     const api = useJellyfinContext()
 
     const { data, isLoading, isFetching, error } = useQuery<MediaItem[], Error>({

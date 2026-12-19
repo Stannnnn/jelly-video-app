@@ -9,9 +9,16 @@ interface HorizontalScrollerProps {
     isLoading: boolean
     type: 'movie' | 'series' | 'episode' | 'collection' | 'mixed' | 'mixedSmall' | 'specials' | 'person'
     itemWidth: number
+    loadingItemCount?: number
 }
 
-export const HorizontalScroller = ({ items, isLoading, type, itemWidth }: HorizontalScrollerProps) => {
+export const HorizontalScroller = ({
+    items,
+    isLoading,
+    type,
+    itemWidth,
+    loadingItemCount,
+}: HorizontalScrollerProps) => {
     const virtuosoRef = useRef<VirtuosoHandle>(null)
     const scrollerRef = useRef<HTMLDivElement>(null)
     const targetIndexRef = useRef(0)
@@ -80,6 +87,7 @@ export const HorizontalScroller = ({ items, isLoading, type, itemWidth }: Horizo
                 virtuosoRef={virtuosoRef}
                 onRangeChange={({ startIndex }) => (targetIndexRef.current = startIndex)}
                 overscan={1600}
+                loadingItemCount={loadingItemCount}
             />
             <div className={`direction right ${arrowState.right ? 'visible' : ''}`}>
                 <div className="icon" onClick={() => handleScroll('right')}>

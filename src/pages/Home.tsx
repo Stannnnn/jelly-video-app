@@ -7,6 +7,7 @@ import { MediaList } from '../components/MediaList'
 import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useSidenavContext } from '../context/SidenavContext/SidenavContext'
+import { useJellyfinHighlyRated } from '../hooks/Jellyfin/useJellyfinHighlyRated'
 import { useJellyfinNextUp } from '../hooks/Jellyfin/useJellyfinNextUp'
 import { useJellyfinRecentlyAddedMovies } from '../hooks/Jellyfin/useJellyfinRecentlyAddedMovies'
 import { useJellyfinRecentlyAddedSeries } from '../hooks/Jellyfin/useJellyfinRecentlyAddedSeries'
@@ -16,6 +17,7 @@ import { useJellyfinUserViews } from '../hooks/Jellyfin/useJellyfinUserViews'
 import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 
 const MAX_HOME_SECTION_ITEMS = 18
+const MAX_CONTINUE_WATCHING_ITEMS = 16
 
 export const Home = () => {
     const { combineHomeSections } = usePlaybackContext()
@@ -37,13 +39,24 @@ export const Home = () => {
         isLoading: isLoadingRecentlyPlayed,
         isFetching: isFetchingRecentlyPlayed,
         error: errorRecentlyPlayed,
-    } = useJellyfinRecentlyPlayed()
+    } = useJellyfinRecentlyPlayed(0, MAX_CONTINUE_WATCHING_ITEMS)
     const {
         nextUp,
         isLoading: isLoadingNextUp,
         isFetching: isFetchingNextUp,
         error: errorNextUp,
-    } = useJellyfinNextUp(0, combineHomeSections ? 12 : MAX_HOME_SECTION_ITEMS + 1)
+    } = useJellyfinNextUp(0, combineHomeSections ? MAX_CONTINUE_WATCHING_ITEMS : MAX_HOME_SECTION_ITEMS + 1)
+    const hasNoWatchContent =
+        !isLoadingRecentlyPlayed &&
+        !isFetchingRecentlyPlayed &&
+        (recentlyPlayed?.length ?? 0) === 0 &&
+        (!combineHomeSections || (!isLoadingNextUp && !isFetchingNextUp && (nextUp?.length ?? 0) === 0))
+    const {
+        highlyRated,
+        isLoading: isLoadingHighlyRated,
+        isFetching: isFetchingHighlyRated,
+        error: errorHighlyRated,
+    } = useJellyfinHighlyRated(hasNoWatchContent)
     const {
         recentlyAddedMovies,
         isLoading: isLoadingMovies,
@@ -88,6 +101,7 @@ export const Home = () => {
     const error =
         errorRecentlyPlayed ||
         errorNextUp ||
+        errorHighlyRated ||
         errorSuggestions ||
         (!enableLibraries && (errorMovies || errorSeries)) ||
         (enableLibraries && (errorLibraries || splitLibraryQueries.find(query => query.error)?.error?.message)) ||
@@ -108,12 +122,14 @@ export const Home = () => {
         isFetchingNextUp ||
         isLoadingSuggestions ||
         isFetchingSuggestions ||
+        isLoadingHighlyRated ||
+        isFetchingHighlyRated ||
         (enableLibraries &&
             (isLoadingLibraries ||
                 isFetchingLibraries ||
                 splitLibrarySections.some(section => section.isLoading || section.isFetching)))
 
-    const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])]
+    const combinedWatchItems = [...(recentlyPlayed ?? []), ...(nextUp ?? [])].slice(0, MAX_CONTINUE_WATCHING_ITEMS)
     const isCombinedWatchLoading = isLoadingRecentlyPlayed || isLoadingNextUp
 
     const hasHomeContent =
@@ -122,6 +138,7 @@ export const Home = () => {
             ? splitLibrarySections.some(section => (section.items?.length ?? 0) > 0)
             : (recentlyAddedMovies?.length ?? 0) > 0 || (recentlyAddedSeries?.length ?? 0) > 0) ||
         (nextUp?.length ?? 0) > 0 ||
+        (highlyRated?.length ?? 0) > 0 ||
         (suggestions?.length ?? 0) > 0
     const hasCheckedHomeContent = !isRestoring && !isHomeLoading
 
@@ -131,6 +148,25 @@ export const Home = () => {
                 <div className="empty">There's nothing to watch here just yet</div>
             ) : (
                 <>
+                    {hasNoWatchContent &&
+                        (isLoadingHighlyRated || isFetchingHighlyRated || (highlyRated && highlyRated.length > 0)) && (
+                            <div className="section continue-watching">
+                                <div className="container">
+                                    <div className="title">Highly Rated</div>
+                                </div>
+                                <HorizontalScroller
+                                    items={highlyRated}
+                                    isLoading={
+                                        isLoadingHighlyRated ||
+                                        (isFetchingHighlyRated && (highlyRated?.length ?? 0) === 0)
+                                    }
+                                    type="mixed"
+                                    itemWidth={304}
+                                    loadingItemCount={MAX_CONTINUE_WATCHING_ITEMS}
+                                />
+                            </div>
+                        )}
+
                     {(isLoadingRecentlyPlayed ||
                         (recentlyPlayed && recentlyPlayed.length > 0) ||
                         (combineHomeSections && (isLoadingNextUp || (nextUp && nextUp.length > 0)))) && (
@@ -140,8 +176,8 @@ export const Home = () => {
                                     {combineHomeSections ? 'Continue Watching & Next Up' : 'Continue Watching'}
                                 </div>
                                 {(combineHomeSections
-                                    ? combinedWatchItems.length >= 12
-                                    : recentlyPlayed && recentlyPlayed.length >= 12) && (
+                                    ? combinedWatchItems.length >= MAX_CONTINUE_WATCHING_ITEMS
+                                    : recentlyPlayed && recentlyPlayed.length >= MAX_CONTINUE_WATCHING_ITEMS) && (
                                     <Link
                                         to={combineHomeSections ? '/continue-watching' : '/recently-played'}
                                         className="see-more noSelect"
