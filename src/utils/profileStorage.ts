@@ -26,8 +26,10 @@ export const saveProfiles = (profiles: SavedProfile[]) => {
 export const addProfile = (profile: Omit<SavedProfile, 'id'>): SavedProfile => {
     const profiles = getProfiles()
     const newProfile = { ...profile, id: generateId() }
-    profiles.push(newProfile)
-    saveProfiles(profiles)
+    saveProfiles([
+        ...profiles.filter(p => p.userId !== profile.userId || p.serverUrl !== profile.serverUrl),
+        newProfile,
+    ])
     return newProfile
 }
 
