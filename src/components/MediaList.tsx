@@ -394,6 +394,13 @@ export const MediaList = ({
                             }
                             width={320}
                             height={180}
+                            fallback={
+                                isPlaylistPage &&
+                                item.Type !== 'Episode' &&
+                                item.Type !== 'Video' && (
+                                    <JellyImg item={item} type="Primary" width={320} height={180} />
+                                )
+                            }
                         />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
                         <div className="overlay">
