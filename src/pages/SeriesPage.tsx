@@ -1,6 +1,6 @@
 import { ItemSortBy, SortOrder } from '@jellyfin/sdk/lib/generated-client'
 import { ChevronDownIcon } from '@primer/octicons-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { MediaItem } from '../api/jellyfin'
 import { Loader } from '../components/Loader'
@@ -11,6 +11,7 @@ import { SortingIcon } from '../components/SvgIcons'
 import { useJellyfinCastCrew } from '../hooks/Jellyfin/useJellyfinCastCrew'
 import { useJellyfinEpisodes } from '../hooks/Jellyfin/useJellyfinEpisodes'
 import { useJellyfinMediaItem } from '../hooks/Jellyfin/useJellyfinMediaItem'
+import { useJellyfinNextEpisode } from '../hooks/Jellyfin/useJellyfinNextEpisode'
 import { useJellyfinSeasons } from '../hooks/Jellyfin/useJellyfinSeasons'
 import { useJellyfinSimilarItems } from '../hooks/Jellyfin/useJellyfinSimilarItems'
 import { useJellyfinSpecials } from '../hooks/Jellyfin/useJellyfinSpecials'
@@ -21,7 +22,10 @@ export const SeriesPage = () => {
     const { id } = useParams<{ id: string }>()
     const seriesPageRef = useRef<HTMLDivElement>(null)
 
-    const [selectedSeasonId, setSelectedSeasonId] = useState<string | null>(null)
+    const [seasonSelection, setSeasonSelection] = useState<{ seriesId: string; seasonId: string | null }>({
+        seriesId: id || '',
+        seasonId: null,
+    })
     const [uiSortBy, setUiSortBy] = useState<ItemSortBy>(ItemSortBy.IndexNumber)
     const [sortBy, setSortBy] = useState<ItemSortBy[]>([ItemSortBy.IndexNumber])
     const [sortOrder, setSortOrder] = useState<SortOrder[]>([SortOrder.Descending])
@@ -33,12 +37,8 @@ export const SeriesPage = () => {
     const recommendedItemCount = Math.min(portraitColumns * 2, 18)
     const castCrewItemCount = Math.min(squareColumns * 2, 24)
 
-    // Reset selected season when series changes
-    useEffect(() => {
-        setSelectedSeasonId(null)
-    }, [id])
-
     const { seasons, isLoading: isLoadingSeasons, error: seasonsError } = useJellyfinSeasons(id)
+    const { nextEpisode, isLoading: isLoadingNextEpisode } = useJellyfinNextEpisode(series)
 
     /* Flipping sort order for PremiereDate so it makes sense visually */
     const effectiveSortOrder =
@@ -50,16 +50,21 @@ export const SeriesPage = () => {
 
     const effectiveSortBy = sortBy.concat(ItemSortBy.IndexNumber)
 
+    const currentSeasonId = seasonSelection.seriesId === id ? seasonSelection.seasonId : null
+    const savedSeasonId = id ? localStorage.getItem(`selectedSeason:${id}`) : null
+    const selectedSeason =
+        seasons?.find(season => season.Id === currentSeasonId) ||
+        (nextEpisode?.isComplete ? seasons?.find(season => season.Id === nextEpisode.seasonId) : undefined) ||
+        seasons?.find(season => season.Id === savedSeasonId) ||
+        (!isLoadingNextEpisode ? seasons?.find(season => season.Id === nextEpisode?.seasonId) : undefined) ||
+        seasons?.[0]
+    const selectedSeasonId = selectedSeason?.Id || null
+
     const { episodes, isLoading: isLoadingEpisodes } = useJellyfinEpisodes(selectedSeasonId, effectiveSortBy, [
         effectiveSortOrder,
     ])
 
     const { specials, isLoading: isLoadingSpecials } = useJellyfinSpecials(id)
-
-    // Auto-select first season if available
-    if (seasons && seasons.length > 0 && !selectedSeasonId) {
-        setSelectedSeasonId(seasons[0].Id)
-    }
 
     if (isLoadingSeries) {
         return <Loader />
@@ -70,7 +75,8 @@ export const SeriesPage = () => {
     }
 
     const handleSeasonChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedSeasonId(e.target.value)
+        setSeasonSelection({ seriesId: id || '', seasonId: e.target.value })
+        localStorage.setItem(`selectedSeason:${id}`, e.target.value)
     }
 
     const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

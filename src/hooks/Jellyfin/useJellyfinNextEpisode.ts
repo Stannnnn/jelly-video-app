@@ -6,22 +6,26 @@ import { useJellyfinServerConfiguration } from './useJellyfinServerConfiguration
 
 interface NextEpisodeInfo {
     episodeId: string
+    isComplete?: boolean
+    seasonId?: string
     seasonNumber?: number
     episodeNumber?: number
 }
 
-export const useJellyfinNextEpisode = (item: MediaItem) => {
+export const useJellyfinNextEpisode = (item: MediaItem | undefined) => {
     const api = useJellyfinContext()
     const {
         configuration: { maxResumePercentage },
     } = useJellyfinServerConfiguration()
-    const isSeries = item.Type === BaseItemKind.Series
-    const isCollection = item.Type === BaseItemKind.BoxSet
-    const isPlaylist = item.Type === BaseItemKind.Playlist
+    const isSeries = item?.Type === BaseItemKind.Series
+    const isCollection = item?.Type === BaseItemKind.BoxSet
+    const isPlaylist = item?.Type === BaseItemKind.Playlist
 
     const { data, isLoading } = useQuery({
-        queryKey: ['nextEpisode', item.Id],
+        queryKey: ['nextEpisode', item?.Id],
         queryFn: async (): Promise<NextEpisodeInfo | null> => {
+            if (!item) return null
+
             if (!isSeries && !isCollection && !isPlaylist) {
                 return null
             }
@@ -60,6 +64,7 @@ export const useJellyfinNextEpisode = (item: MediaItem) => {
                 // If all items are watched, return the first item
                 return {
                     episodeId: collectionItems[0].Id,
+                    isComplete: true,
                     seasonNumber: undefined,
                     episodeNumber: undefined,
                 }
@@ -86,6 +91,7 @@ export const useJellyfinNextEpisode = (item: MediaItem) => {
                     if (!isPlayed && playedPercentage <= maxResumePercentage) {
                         return {
                             episodeId: episode.Id,
+                            seasonId: season.Id,
                             seasonNumber: episode.ParentIndexNumber ?? undefined,
                             episodeNumber: episode.IndexNumber ?? undefined,
                         }
@@ -99,6 +105,8 @@ export const useJellyfinNextEpisode = (item: MediaItem) => {
                 const firstEpisode = firstSeasonEpisodes[0]
                 return {
                     episodeId: firstEpisode.Id,
+                    isComplete: true,
+                    seasonId: seasons[0].Id,
                     seasonNumber: firstEpisode.ParentIndexNumber ?? undefined,
                     episodeNumber: firstEpisode.IndexNumber ?? undefined,
                 }
