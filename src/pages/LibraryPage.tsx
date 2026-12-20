@@ -19,7 +19,7 @@ export const LibraryPage = () => {
         }
     }, [library?.Name, setPageTitle])
 
-    const { items, isLoading, error, loadMore } = useJellyfinItemChildren(
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinItemChildren(
         id,
         undefined,
         jellySort.sortBy,
@@ -34,6 +34,7 @@ export const LibraryPage = () => {
             <MediaList
                 items={items || []}
                 isLoading={isLoading}
+                isLoadingNextPage={isLoadingNextPage}
                 type={mediaListType}
                 loadMore={loadMore}
                 loadingRows={1}

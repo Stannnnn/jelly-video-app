@@ -24,6 +24,7 @@ export const useJellyfinCombinedWatchData = () => {
     return {
         items: [...recentlyPlayed.items, ...nextUp.items],
         isLoading: recentlyPlayed.isLoading || nextUp.isLoading,
+        isLoadingNextPage: recentlyPlayed.isLoadingNextPage || nextUp.isLoadingNextPage,
         error: recentlyPlayed.error || nextUp.error,
         loadMore: async () => {
             await Promise.all([recentlyPlayed.loadMore(), nextUp.loadMore()])

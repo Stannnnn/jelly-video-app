@@ -10,11 +10,18 @@ export const Series = () => {
 }
 
 const SeriesList = () => {
-    const { items, isLoading, error, loadMore } = useJellyfinSeriesData()
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinSeriesData()
 
     return (
         <div className="series-page">
-            <MediaList items={items} isLoading={isLoading} type="series" loadMore={loadMore} loadingRows={1} />
+            <MediaList
+                items={items}
+                isLoading={isLoading}
+                isLoadingNextPage={isLoadingNextPage}
+                type="series"
+                loadMore={loadMore}
+                loadingRows={1}
+            />
             {error && <div className="error">{error}</div>}
         </div>
     )

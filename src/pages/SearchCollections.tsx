@@ -7,7 +7,9 @@ import { useJellyfinSearchCollectionsData } from '../hooks/Jellyfin/Infinite/use
 export const SearchCollections = () => {
     const { query } = useParams<{ query: string }>()
     const { setPageTitle } = usePageTitle()
-    const { items, isLoading, error, loadMore } = useJellyfinSearchCollectionsData(query || '')
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinSearchCollectionsData(
+        query || ''
+    )
 
     useEffect(() => {
         if (query) {
@@ -27,6 +29,7 @@ export const SearchCollections = () => {
                     <MediaList
                         items={items}
                         isLoading={isLoading}
+                        isLoadingNextPage={isLoadingNextPage}
                         type="collection"
                         loadMore={loadMore}
                         loadingRows={1}

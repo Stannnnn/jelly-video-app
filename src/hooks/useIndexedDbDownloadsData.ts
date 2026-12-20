@@ -36,6 +36,7 @@ export const useIndexedDbDownloadsData = () => {
     return {
         items: allItems,
         isLoading: isFetching || isPending,
+        isLoadingNextPage: isFetchingNextPage,
         error: error ? error.message : null,
         hasNextPage,
         loadMore,

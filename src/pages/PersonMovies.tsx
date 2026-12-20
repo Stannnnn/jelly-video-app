@@ -10,7 +10,7 @@ export const PersonMovies = () => {
     const { id } = useParams<{ id: string }>()
     const { setPageTitle } = usePageTitle()
     const { mediaItem: person, isLoading: isLoadingPerson } = useJellyfinMediaItem(id)
-    const { items, isLoading, error, loadMore } = useJellyfinPersonMoviesData(id)
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinPersonMoviesData(id)
 
     useEffect(() => {
         if (person?.Name) {
@@ -34,6 +34,7 @@ export const PersonMovies = () => {
                         <MediaList
                             items={items}
                             isLoading={isLoading}
+                            isLoadingNextPage={isLoadingNextPage}
                             type="mixed"
                             loadMore={loadMore}
                             loadingRows={1}

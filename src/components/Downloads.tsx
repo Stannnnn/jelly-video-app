@@ -8,7 +8,7 @@ import { formatTimeRemaining } from '../utils/formatTimeRemaining'
 import './Downloads.css'
 
 export const Downloads = () => {
-    const { items, isLoading, error, loadMore } = useIndexedDbDownloadsData()
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useIndexedDbDownloadsData()
     const { queue, removeFromQueue, progressBarRef, currentDownloadingId, downloadProgress } = useDownloadContext()
     const { jellyItemKind } = useFilterContext()
 
@@ -63,6 +63,7 @@ export const Downloads = () => {
             <MediaList
                 items={items}
                 isLoading={isLoading && queueItems.length === 0}
+                isLoadingNextPage={isLoadingNextPage}
                 type={
                     jellyItemKind === 'Series'
                         ? 'series'

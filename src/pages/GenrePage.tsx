@@ -21,7 +21,7 @@ export const GenrePage = ({ itemKind, mediaType }: { itemKind: BaseItemKind; med
     })
     const genre = genres?.find(item => item.Id === genreId)
     const itemsPerPage = 36
-    const { items, isLoading, error, loadMore } = useJellyfinInfiniteData({
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinInfiniteData({
         queryKey: ['genreItems', genreId, itemKind, 'page'],
         enabled: !!genreId,
         itemsPerPage,
@@ -55,6 +55,7 @@ export const GenrePage = ({ itemKind, mediaType }: { itemKind: BaseItemKind; med
             <MediaList
                 items={items}
                 isLoading={isLoading || isLoadingGenres || !genre}
+                isLoadingNextPage={isLoadingNextPage}
                 type={mediaType}
                 loadMore={loadMore}
                 loadingRows={1}

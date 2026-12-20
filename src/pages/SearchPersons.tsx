@@ -7,7 +7,7 @@ import { useJellyfinSearchPeopleData } from '../hooks/Jellyfin/Infinite/useJelly
 export const SearchPersons = () => {
     const { query } = useParams<{ query: string }>()
     const { setPageTitle } = usePageTitle()
-    const { items, isLoading, error, loadMore } = useJellyfinSearchPeopleData(query || '')
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinSearchPeopleData(query || '')
 
     useEffect(() => {
         if (query) {
@@ -27,6 +27,7 @@ export const SearchPersons = () => {
                     <MediaList
                         items={items}
                         isLoading={isLoading}
+                        isLoadingNextPage={isLoadingNextPage}
                         type="person"
                         hideSubtitle={true}
                         loadMore={loadMore}

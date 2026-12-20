@@ -7,7 +7,7 @@ import { useJellyfinSearchMoviesData } from '../hooks/Jellyfin/Infinite/useJelly
 export const SearchMovies = () => {
     const { query } = useParams<{ query: string }>()
     const { setPageTitle } = usePageTitle()
-    const { items, isLoading, error, loadMore } = useJellyfinSearchMoviesData(query || '')
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinSearchMoviesData(query || '')
 
     useEffect(() => {
         if (query) {
@@ -24,7 +24,14 @@ export const SearchMovies = () => {
         <div className="search-results-media">
             <div className="search-content">
                 {(isLoading || items.length > 0) && (
-                    <MediaList items={items} isLoading={isLoading} type="movie" loadMore={loadMore} loadingRows={1} />
+                    <MediaList
+                        items={items}
+                        isLoading={isLoading}
+                        isLoadingNextPage={isLoadingNextPage}
+                        type="movie"
+                        loadMore={loadMore}
+                        loadingRows={1}
+                    />
                 )}
 
                 {items.length === 0 && !isLoading && <div>No movies found for '{query}'.</div>}

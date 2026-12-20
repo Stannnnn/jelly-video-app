@@ -16,6 +16,7 @@ export const PlaylistPage = () => {
     const {
         items: children,
         isLoading: isLoadingChildren,
+        isLoadingNextPage: isLoadingNextPageChildren,
         error: childrenError,
         loadMore,
     } = useJellyfinPlaylistChildren(id)
@@ -38,6 +39,7 @@ export const PlaylistPage = () => {
                     <MediaList
                         items={children || []}
                         isLoading={isLoadingChildren}
+                        isLoadingNextPage={isLoadingNextPageChildren}
                         type="mixedSmall"
                         loadMore={loadMore}
                         playParentId={id}

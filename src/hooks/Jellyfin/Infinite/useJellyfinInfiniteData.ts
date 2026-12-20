@@ -57,6 +57,7 @@ export const useJellyfinInfiniteData = ({
         items: allTracks,
         infiniteData: data,
         isLoading: isFetching || isPending,
+        isLoadingNextPage: isFetchingNextPage,
         error: error ? error.message : null,
         hasNextPage,
         loadMore,

@@ -13,6 +13,7 @@ import { VirtuosoWindow } from './VirtuosoWindow'
 export const MediaList = ({
     items = [],
     isLoading,
+    isLoadingNextPage = false,
     type,
     virtuosoType,
     loadMore,
@@ -34,6 +35,7 @@ export const MediaList = ({
 }: {
     items: MediaItem[] | undefined
     isLoading: boolean
+    isLoadingNextPage?: boolean
     type:
         | 'movie'
         | 'series'
@@ -70,7 +72,13 @@ export const MediaList = ({
         isLoading && loadingRows !== undefined && loadingItemCount === undefined,
         type
     )
-    const skeletonCount = loadingItemCount ?? (loadingRows === undefined ? undefined : columnCount * loadingRows)
+    const skeletonCount =
+        loadingItemCount ??
+        (loadingRows === undefined
+            ? undefined
+            : isLoadingNextPage
+              ? columnCount * loadingRows
+              : Math.max(0, columnCount * loadingRows - items.length))
     const { displayItems, setRowRefs } = useDisplayItems(items, isLoading, type, skeletonCount)
     const navigate = useNavigate()
     const { pathname } = useLocation()

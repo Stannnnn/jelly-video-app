@@ -16,6 +16,7 @@ export const CollectionPage = () => {
     const {
         items: children,
         isLoading: isLoadingChildren,
+        isLoadingNextPage: isLoadingNextPageChildren,
         error: childrenError,
         loadMore,
     } = useJellyfinItemChildren(id)
@@ -38,6 +39,7 @@ export const CollectionPage = () => {
                     <MediaList
                         items={children || []}
                         isLoading={isLoadingChildren}
+                        isLoadingNextPage={isLoadingNextPageChildren}
                         type="collection"
                         loadMore={loadMore}
                         loadingRows={1}

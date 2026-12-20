@@ -11,7 +11,7 @@ export const PersonPage = () => {
     const { setPageTitle } = usePageTitle()
 
     const { mediaItem: person, isLoading: isLoadingPerson, error: personError } = useJellyfinMediaItem(id)
-    const { items, isLoading, error, loadMore } = useJellyfinPersonMoviesData(id)
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinPersonMoviesData(id)
 
     useEffect(() => {
         if (person?.Name) {
@@ -29,7 +29,14 @@ export const PersonPage = () => {
 
     return (
         <div className="person-page">
-            <MediaList items={items} isLoading={isLoading} type="collection" loadMore={loadMore} loadingRows={1} />
+            <MediaList
+                items={items}
+                isLoading={isLoading}
+                isLoadingNextPage={isLoadingNextPage}
+                type="collection"
+                loadMore={loadMore}
+                loadingRows={1}
+            />
             {error && <div className="error">{error}</div>}
         </div>
     )

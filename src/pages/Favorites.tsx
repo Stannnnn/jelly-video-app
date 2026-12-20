@@ -3,7 +3,7 @@ import { KindState, useFilterContext } from '../context/FilterContext/FilterCont
 import { useJellyfinFavoritesData } from '../hooks/Jellyfin/Infinite/useJellyfinFavoritesData'
 
 export const Favorites = () => {
-    const { items, isLoading, error, loadMore } = useJellyfinFavoritesData()
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinFavoritesData()
     const { filter } = useFilterContext()
 
     const getMediaListType = () => {
@@ -30,6 +30,7 @@ export const Favorites = () => {
             <MediaList
                 items={items}
                 isLoading={isLoading}
+                isLoadingNextPage={isLoadingNextPage}
                 type={getMediaListType()}
                 loadMore={loadMore}
                 loadingRows={1}

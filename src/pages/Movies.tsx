@@ -10,11 +10,18 @@ export const Movies = () => {
 }
 
 const MovieList = () => {
-    const { items, isLoading, error, loadMore } = useJellyfinMoviesData()
+    const { items, isLoading, isLoadingNextPage, error, loadMore } = useJellyfinMoviesData()
 
     return (
         <div className="movies-page">
-            <MediaList items={items} isLoading={isLoading} type="movie" loadMore={loadMore} loadingRows={1} />
+            <MediaList
+                items={items}
+                isLoading={isLoading}
+                isLoadingNextPage={isLoadingNextPage}
+                type="movie"
+                loadMore={loadMore}
+                loadingRows={1}
+            />
             {error && <div className="error">{error}</div>}
         </div>
     )
