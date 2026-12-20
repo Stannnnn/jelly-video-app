@@ -1431,6 +1431,7 @@ export const VideoPlayer = ({
                 countdown={nextEpisodeCountdown}
                 onPlayNow={() => {
                     if (nextAutoplayUrl) {
+                        userCanceledCountdownRef.current = true
                         cancelNextEpisodeCountdown()
                         setForceCompleteNextEpisode(true)
                         navigate(nextAutoplayUrl, { replace: true })
