@@ -34,7 +34,16 @@ export const useWatchedState = () => {
             const res = await api.markAsPlayed(item)
 
             patchMediaItem(item.Id, item => {
-                return { ...item, UserData: { ...item.UserData, ...res.data } }
+                return {
+                    ...item,
+                    UserData: {
+                        ...item.UserData,
+                        ...res.data,
+                        PlaybackPositionTicks: 0,
+                        PlayedPercentage: 100,
+                        Played: true,
+                    },
+                }
             })
 
             // Update children
@@ -103,12 +112,17 @@ export const useWatchedState = () => {
             item: MediaItem,
             positionTicks: number,
             playedPercentage: number,
-            playParentId: string | undefined
+            playParentId: string | undefined,
+            mediaSourceId?: string
         ) => {
+            const res = await api.markAsUnplayed(item)
+            await api.reportPlaybackProgress(item.Id, positionTicks / 10000000, false, mediaSourceId)
+
             patchMediaItem(item.Id, c => ({
                 ...c,
                 UserData: {
                     ...c.UserData!,
+                    ...res.data,
                     PlaybackPositionTicks: positionTicks,
                     PlayedPercentage: playedPercentage,
                     Played: false,
@@ -116,6 +130,8 @@ export const useWatchedState = () => {
             }))
 
             await invalidateRelated(item, playParentId)
+
+            return res
         },
     }
 }

@@ -437,11 +437,16 @@ export const MediaInfo = ({
 
     const playedPercentage = item.UserData?.PlayedPercentage || 0
     const hasProgressbar = item.UserData?.Played || (playedPercentage > 0 && playedPercentage < 100)
-    const progressbarPercentage = item.UserData?.Played ? 100 : playedPercentage
+    const progressbarPercentage =
+        item.UserData?.PlayedPercentage ?? (item.UserData?.Played ? 100 : playedPercentage)
 
-    const shouldShowResume = playedPercentage >= minResumePercentage && playedPercentage <= maxResumePercentage
+    const shouldShowResume =
+        !item.UserData?.Played &&
+        playedPercentage >= minResumePercentage &&
+        playedPercentage <= maxResumePercentage
     const resumeLabel =
-        item.Type === BaseItemKind.Movie && item.UserData?.PlaybackPositionTicks
+        (item.Type === BaseItemKind.Movie || item.Type === BaseItemKind.Episode) &&
+        item.UserData?.PlaybackPositionTicks
             ? `Resume ${formatDuration(item.UserData.PlaybackPositionTicks)}`
             : 'Resume'
 

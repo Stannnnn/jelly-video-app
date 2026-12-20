@@ -250,6 +250,14 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const [isPaused, setIsPaused] = useState(false)
     const [timePos, setTimePos] = useState(0)
     const [duration, setDuration] = useState(0)
+    const timePosRef = useRef(timePos)
+    const durationRef = useRef(duration)
+    useEffect(() => {
+        timePosRef.current = timePos
+    }, [timePos])
+    useEffect(() => {
+        durationRef.current = duration
+    }, [duration])
     const [isInitialized, setIsInitialized] = useState(false)
     const [subtitleTracks, setSubtitleTracks] = useState<SubtitleTrack[]>([])
     const [currentSubtitleId, setCurrentSubtitleId] = useState<number | null>(null)
@@ -371,8 +379,18 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const [currentTrack, setCurrentTrack] = useState<MediaItem | undefined>(undefined)
     const [currentMediaSourceId, setCurrentMediaSourceId] = useState<string | undefined>(undefined)
     const currentTrackRef = useRef<MediaItem | undefined>(undefined)
+    const activeTrackRef = useRef<MediaItem | undefined>(undefined)
+    const activeMediaSourceIdRef = useRef<string | undefined>(undefined)
+    const activePlayParentIdRef = useRef<string | undefined>(undefined)
+    const trackTransitionRef = useRef(Promise.resolve())
 
-    const [playParentId, setPlayParentId] = useState<string | undefined>(undefined)
+    const queueTrackTransition = useCallback((operation: () => Promise<void>) => {
+        const transition = trackTransitionRef.current.then(operation, operation)
+        trackTransitionRef.current = transition.catch(error => {
+            console.error('Track transition failed:', error)
+        })
+        return transition
+    }, [])
 
     // Helper function to report playback stopped, avoiding duplicate reports
     const reportTrackStopped = useCallback(
@@ -391,8 +409,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             await api.reportPlaybackStopped(track.Id, currentTime, signal, mediaSourceId)
 
             if (forceComplete) {
-                await markAsPlayed(track, playParentId)
-            } else if (duration) {
+                await markAsPlayed(track, activePlayParentIdRef.current)
+            } else if (durationRef.current) {
                 // Update cached item with new progress percentage
                 const positionTicks = currentTime * 10000000
                 const playedPercentage = track.RunTimeTicks ? (positionTicks / track.RunTimeTicks) * 100 : 0
@@ -402,24 +420,21 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 const isPlayedStart = playedPercentage < minResumePercentage
 
                 if (isPlayedComplete) {
-                    await markAsPlayed(track, playParentId)
+                    await markAsPlayed(track, activePlayParentIdRef.current)
                 } else if (isPlayedStart) {
-                    await markAsUnplayed(track, playParentId)
+                    await markAsUnplayed(track, activePlayParentIdRef.current)
                 } else {
-                    await markAsProgress(track, positionTicks, playedPercentage, playParentId)
+                    await markAsProgress(
+                        track,
+                        positionTicks,
+                        playedPercentage,
+                        activePlayParentIdRef.current,
+                        activeMediaSourceIdRef.current || mediaSourceId
+                    )
                 }
             }
         },
-        [
-            api,
-            duration,
-            markAsPlayed,
-            markAsProgress,
-            markAsUnplayed,
-            maxResumePercentage,
-            minResumePercentage,
-            playParentId,
-        ]
+        [api, markAsPlayed, markAsProgress, markAsUnplayed, maxResumePercentage, minResumePercentage]
     )
 
     // Update Media Session metadata
@@ -1367,7 +1382,12 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
 
     const clearCurrentTrack = useCallback(
         async (exitFullscreen: boolean = true, forceComplete = false) => {
-            if (currentTrack) {
+            await queueTrackTransition(async () => {
+                const trackToClear = activeTrackRef.current || currentTrack
+                if (!trackToClear) return
+
+                const positionToReport = timePosRef.current
+
                 // Exit fullscreen only if it was enabled by the app and exitFullscreen is true
                 if (exitFullscreen && isFullscreen && document.fullscreenElement) {
                     try {
@@ -1378,10 +1398,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                     }
                 }
 
-                // Report playback stopped to Jellyfin
-                await reportTrackStopped(currentTrack, timePos, undefined, currentMediaSourceId, forceComplete)
-
-                // Stop and clear the video
+                // Stop playback immediately while the stop report is in flight
                 if (isInitialized) {
                     try {
                         await setProperty('time-pos', 0)
@@ -1395,10 +1412,21 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                     }
                 }
 
+                // Commit the stopped position and watched state before starting the next track
+                await reportTrackStopped(
+                    trackToClear,
+                    positionToReport,
+                    undefined,
+                    activeMediaSourceIdRef.current || currentMediaSourceId,
+                    forceComplete
+                )
+
                 // Clear the current track
                 setCurrentTrack(undefined)
                 setCurrentMediaSourceId(undefined)
-                setPlayParentId(undefined)
+                activeTrackRef.current = undefined
+                activeMediaSourceIdRef.current = undefined
+                activePlayParentIdRef.current = undefined
                 previousTrackRef.current = undefined
                 isPlayingTrackRef.current = undefined
                 lastStoppedTrackIdRef.current = undefined
@@ -1414,9 +1442,17 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 if ('mediaSession' in navigator) {
                     navigator.mediaSession.metadata = null
                 }
-            }
+            })
         },
-        [clearStates, currentMediaSourceId, currentTrack, isFullscreen, isInitialized, reportTrackStopped, timePos]
+        [
+            clearStates,
+            currentMediaSourceId,
+            currentTrack,
+            isFullscreen,
+            isInitialized,
+            queueTrackTransition,
+            reportTrackStopped,
+        ]
     )
 
     return {
@@ -1441,9 +1477,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             forceCompleteNextEpisodeRef.current = forceComplete
         },
         playTrack: async (track: MediaItem, mediaSourceId?: string, playParentId?: string) => {
-            currentTrackRef.current = track
-
-            const isEpisodeTransition = currentTrack?.Type === 'Episode' && track.Type === 'Episode'
+            const previousTrack = activeTrackRef.current || currentTrack
+            const isEpisodeTransition = previousTrack?.Type === 'Episode' && track.Type === 'Episode'
             const forceComplete = isEpisodeTransition && forceCompleteNextEpisodeRef.current
             forceCompleteNextEpisodeRef.current = false
 
@@ -1463,10 +1498,13 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 : undefined
 
             await clearCurrentTrack(false, forceComplete)
+            activeTrackRef.current = track
+            activeMediaSourceIdRef.current = mediaSourceId || track.Id
+            activePlayParentIdRef.current = playParentId
+            currentTrackRef.current = track
             setUserInteracted(true)
             setCurrentTrack(track)
             setCurrentMediaSourceId(mediaSourceId || track.Id)
-            setPlayParentId(playParentId)
         },
         clearCurrentTrack,
         handleSeek,

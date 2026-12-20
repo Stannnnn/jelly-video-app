@@ -1,4 +1,4 @@
-import { InfiniteData, Query, useQueryClient } from '@tanstack/react-query'
+import { InfiniteData, isCancelledError, Query, useQueryClient } from '@tanstack/react-query'
 import { MediaItem } from '../api/jellyfin'
 
 const isPages = (data: object): data is InfiniteData<MediaItem[], unknown> => {
@@ -59,10 +59,16 @@ export const usePatchQueries = () => {
         if (query.state.fetchStatus === 'fetching') {
             console.warn(`Query "${query.queryKey}" is currently fetching, patch will be applied after it finishes`)
 
-            query.promise?.then(freshData => {
-                if (!freshData) return
-                patch(freshData)
-            })
+            query.promise
+                ?.then(freshData => {
+                    if (!freshData) return
+                    patch(freshData)
+                })
+                .catch(error => {
+                    if (!isCancelledError(error)) {
+                        console.error(`Failed to patch query "${query.queryKey}" after fetching`, error)
+                    }
+                })
 
             return
         }
