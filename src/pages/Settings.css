@@ -80,6 +80,7 @@
     width: 98px;
     height: 62px;
     border-radius: 10px;
+    border: 2px solid var(--bg-color);
     outline: 3px solid rgba(0, 0, 0, 0);
     background-size: cover;
     background-color: var(--bg-color-secondary);
