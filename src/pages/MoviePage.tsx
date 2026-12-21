@@ -6,6 +6,7 @@ import { MediaInfo } from '../components/MediaInfo'
 import { MediaList } from '../components/MediaList'
 import { useJellyfinCastCrew } from '../hooks/Jellyfin/useJellyfinCastCrew'
 import { useJellyfinMediaItem } from '../hooks/Jellyfin/useJellyfinMediaItem'
+import { useJellyfinServerReachability } from '../hooks/Jellyfin/useJellyfinServerReachability'
 import { useJellyfinSimilarItems } from '../hooks/Jellyfin/useJellyfinSimilarItems'
 import { useJellyfinSpecials } from '../hooks/Jellyfin/useJellyfinSpecials'
 import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
@@ -16,9 +17,11 @@ export const MoviePage = () => {
     const moviePageRef = useRef<HTMLDivElement>(null)
     const { mediaItem: movie, isLoading, error } = useJellyfinMediaItem(id)
     const { portrait: portraitColumns, square: squareColumns } = useGridColumnCounts(moviePageRef, !!movie)
-    const { specials, isLoading: isLoadingSpecials } = useJellyfinSpecials(id)
-    const { people, isLoading: isLoadingCastCrew } = useJellyfinCastCrew(id)
-    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(id, 18)
+    const { status: serverStatus } = useJellyfinServerReachability()
+    const onlineMovieId = serverStatus === 'online' ? id : undefined
+    const { specials, isLoading: isLoadingSpecials } = useJellyfinSpecials(onlineMovieId)
+    const { people, isLoading: isLoadingCastCrew } = useJellyfinCastCrew(onlineMovieId)
+    const { similarItems, isLoading: isLoadingSimilar } = useJellyfinSimilarItems(onlineMovieId, 18)
     const recommendedItemCount = Math.min(portraitColumns * 2, 18)
     const castCrewItemCount = Math.min(squareColumns * 2, 24)
 

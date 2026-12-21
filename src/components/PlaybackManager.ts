@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
     command,
     destroy,
+    getProperty,
     init,
     observeProperties,
     setProperty,
@@ -14,6 +15,12 @@ import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { useJellyfinServerConfiguration } from '../hooks/Jellyfin/useJellyfinServerConfiguration'
 import { useWatchedState } from '../hooks/useWatchedState'
 import { parseMpvConf } from '../utils/parseMpvConf'
+import {
+    getPendingPlaybackUpdates,
+    queuePendingPlaybackUpdate,
+    savePendingPlaybackUpdates,
+    type PendingPlaybackUpdate,
+} from '../utils/playbackUpdateQueue'
 
 async function initMpvWithConfig(useConfig: boolean) {
     let userOptions: Record<string, string | boolean | number> = {}
@@ -28,6 +35,7 @@ async function initMpvWithConfig(useConfig: boolean) {
                 userOptions = parseMpvConf(mpvConfContent)
                 console.log('[MPV] Loaded user mpv.conf options:', userOptions)
             }
+
             if (inputConfContent) {
                 userOptions['input-conf'] = configPath + '/input.conf'
                 console.log('[MPV] Loaded user input.conf from:', userOptions['input-conf'])
@@ -49,6 +57,42 @@ async function initMpvWithConfig(useConfig: boolean) {
             ...(import.meta.env.DEV ? { 'msg-level': 'all=v', terminal: 'yes', 'msg-color': 'yes' } : {}),
         },
         observedProperties: OBSERVED_PROPERTIES,
+    })
+}
+
+let mpvInitPromise: Promise<void> | null = null
+let mpvConsumerCount = 0
+
+const acquireMpv = async (useConfig: boolean) => {
+    mpvConsumerCount += 1
+
+    if (!mpvInitPromise) {
+        mpvInitPromise = initMpvWithConfig(useConfig)
+    }
+
+    try {
+        await mpvInitPromise
+    } catch (error) {
+        mpvInitPromise = null
+        throw error
+    }
+}
+
+const releaseMpv = () => {
+    mpvConsumerCount = Math.max(0, mpvConsumerCount - 1)
+    if (mpvConsumerCount > 0) return
+
+    queueMicrotask(async () => {
+        if (mpvConsumerCount > 0) return
+
+        try {
+            await mpvInitPromise
+            await destroy()
+        } catch (error) {
+            console.error('Failed to destroy MPV:', error)
+        } finally {
+            mpvInitPromise = null
+        }
     })
 }
 
@@ -383,6 +427,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const activeMediaSourceIdRef = useRef<string | undefined>(undefined)
     const activePlayParentIdRef = useRef<string | undefined>(undefined)
     const trackTransitionRef = useRef(Promise.resolve())
+    const pendingFlushRef = useRef(false)
+    const loadRequestRef = useRef(0)
 
     const queueTrackTransition = useCallback((operation: () => Promise<void>) => {
         const transition = trackTransitionRef.current.then(operation, operation)
@@ -399,18 +445,21 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             currentTime: number,
             signal?: AbortSignal,
             mediaSourceId?: string,
-            forceComplete = false
+            forceComplete = false,
+            playParentId?: string,
+            durationToReport?: number,
+            allowDuplicate = false
         ) => {
-            if (!track || track.Id === lastStoppedTrackIdRef.current) {
+            if (!track || (!allowDuplicate && track.Id === lastStoppedTrackIdRef.current)) {
                 return
             }
 
-            lastStoppedTrackIdRef.current = track.Id
             await api.reportPlaybackStopped(track.Id, currentTime, signal, mediaSourceId)
+            lastStoppedTrackIdRef.current = track.Id
 
             if (forceComplete) {
-                await markAsPlayed(track, activePlayParentIdRef.current)
-            } else if (durationRef.current) {
+                await markAsPlayed(track, playParentId ?? activePlayParentIdRef.current)
+            } else if (durationToReport ?? durationRef.current) {
                 // Update cached item with new progress percentage
                 const positionTicks = currentTime * 10000000
                 const playedPercentage = track.RunTimeTicks ? (positionTicks / track.RunTimeTicks) * 100 : 0
@@ -420,15 +469,15 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 const isPlayedStart = playedPercentage < minResumePercentage
 
                 if (isPlayedComplete) {
-                    await markAsPlayed(track, activePlayParentIdRef.current)
+                    await markAsPlayed(track, playParentId ?? activePlayParentIdRef.current)
                 } else if (isPlayedStart) {
-                    await markAsUnplayed(track, activePlayParentIdRef.current)
+                    await markAsUnplayed(track, playParentId ?? activePlayParentIdRef.current)
                 } else {
                     await markAsProgress(
                         track,
                         positionTicks,
                         playedPercentage,
-                        activePlayParentIdRef.current,
+                        playParentId ?? activePlayParentIdRef.current,
                         activeMediaSourceIdRef.current || mediaSourceId
                     )
                 }
@@ -436,6 +485,62 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         },
         [api, markAsPlayed, markAsProgress, markAsUnplayed, maxResumePercentage, minResumePercentage]
     )
+
+    const reportPlaybackProgressIfReachable = useCallback(
+        async (position: number, isPaused: boolean) => {
+            if (!(await api.checkServerReachability())) return
+            await api.reportPlaybackProgress(
+                currentTrackRef.current?.Id || '',
+                position,
+                isPaused,
+                activeMediaSourceIdRef.current
+            )
+        },
+        [api]
+    )
+
+    const flushPendingPlaybackUpdates = useCallback(async () => {
+        if (pendingFlushRef.current) return
+
+        pendingFlushRef.current = true
+        const pendingUpdates = getPendingPlaybackUpdates()
+        const remainingUpdates: PendingPlaybackUpdate[] = []
+
+        try {
+            for (const update of pendingUpdates) {
+                try {
+                    await reportTrackStopped(
+                        update.track,
+                        update.position,
+                        undefined,
+                        update.mediaSourceId,
+                        update.forceComplete,
+                        update.playParentId,
+                        update.duration,
+                        true
+                    )
+                } catch (error) {
+                    console.error('Failed to flush pending playback update:', error)
+                    remainingUpdates.push(update)
+                }
+            }
+        } finally {
+            savePendingPlaybackUpdates(remainingUpdates)
+            pendingFlushRef.current = false
+        }
+    }, [reportTrackStopped])
+
+    useEffect(() => {
+        const flushWhenOnline = async () => {
+            if (await api.checkServerReachability()) {
+                await flushPendingPlaybackUpdates()
+            }
+        }
+
+        void flushWhenOnline()
+        window.addEventListener('online', flushWhenOnline)
+        return () => window.removeEventListener('online', flushWhenOnline)
+    }, [api, flushPendingPlaybackUpdates])
 
     // Update Media Session metadata
     const updateMediaSessionMetadata = useCallback(
@@ -467,6 +572,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             if (details.seekTime !== undefined && isInitialized) {
                 try {
                     await setProperty('time-pos', details.seekTime)
+                    setTimePos(details.seekTime)
                 } catch (error) {
                     console.error('Failed to seek:', error)
                 }
@@ -547,12 +653,18 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
 
     // Initialize MPV and observe properties
     useEffect(() => {
-        async function initMpv() {
+        let cancelled = false
+
+        const initMpv = async () => {
             try {
                 // Wait a bit for the window to be fully ready
                 await new Promise(resolve => setTimeout(resolve, 200))
+                if (cancelled) return
 
-                await initMpvWithConfig(showMpvConfigRef.current)
+                await acquireMpv(showMpvConfigRef.current)
+                if (cancelled) {
+                    return
+                }
                 setIsInitialized(true)
                 setMpvError(null)
             } catch (error) {
@@ -564,12 +676,13 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         }
 
         if (isTauri()) {
-            initMpv()
+            void initMpv()
         }
 
         return () => {
+            cancelled = true
             if (isTauri()) {
-                destroy().catch(console.error)
+                releaseMpv()
             }
         }
     }, [])
@@ -874,16 +987,53 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         }
     }, [isInitialized])
 
+    useEffect(() => {
+        if (!isInitialized || !currentTrack) return
+
+        let cancelled = false
+
+        const syncMpvState = async () => {
+            try {
+                const [position, durationValue, paused] = await Promise.all([
+                    getProperty<number>('time-pos', 'double'),
+                    getProperty<number>('duration', 'double'),
+                    getProperty<boolean>('pause', 'flag'),
+                ])
+
+                if (cancelled) return
+                if (typeof position === 'number' && Number.isFinite(position)) setTimePos(position)
+                if (typeof durationValue === 'number' && Number.isFinite(durationValue)) {
+                    setDuration(durationValue)
+                }
+                if (typeof paused === 'boolean') setIsPaused(paused)
+            } catch (error) {
+                if (!cancelled) {
+                    console.error('Failed to sync MPV state:', error)
+                }
+            }
+        }
+
+        void syncMpvState()
+        const interval = window.setInterval(() => {
+            void syncMpvState()
+        }, 250)
+
+        return () => {
+            cancelled = true
+            window.clearInterval(interval)
+        }
+    }, [currentTrack, isInitialized])
+
     // Report playback progress to Jellyfin
     useEffect(() => {
         if (isPaused || !currentTrack) return
 
         const interval = setInterval(() => {
-            api.reportPlaybackProgress(currentTrack.Id, timePos, false, currentMediaSourceId)
+            void reportPlaybackProgressIfReachable(timePos, false)
         }, 10000)
 
         return () => clearInterval(interval)
-    }, [api, timePos, currentTrack, isPaused, currentMediaSourceId])
+    }, [timePos, currentTrack, isPaused, reportPlaybackProgressIfReachable])
 
     // Sync active profile play count to localStorage
     useEffect(() => {
@@ -899,18 +1049,26 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     }
 
     const loadVideoAndPlay = useCallback(
-        async (track: MediaItem, mediaSourceId?: string) => {
+        async (track: MediaItem, mediaSourceId?: string, requestId?: number) => {
             if (!isInitialized) return
 
             try {
                 const storedTrack = await audioStorage.getTrack(track.Id)
                 const storedMediaSourceId = storedTrack?.type === 'video' ? storedTrack.mediaSourceId : undefined
+                const requestedMediaSourceId = mediaSourceId === track.Id ? undefined : mediaSourceId
                 const isDownloadedVersion =
-                    storedTrack && (!storedMediaSourceId || storedMediaSourceId === mediaSourceId)
+                    storedTrack &&
+                    (!storedMediaSourceId ||
+                        !requestedMediaSourceId ||
+                        storedMediaSourceId === requestedMediaSourceId)
                 const offlineFilePath = isDownloadedVersion ? await audioStorage.getFilePath(track.Id) : undefined
-                const streamUrl = api.getStreamUrl(track.Id, bitrate, mediaSourceId)
+                const streamUrl = api.getStreamUrl(track.Id, bitrate, requestedMediaSourceId)
 
                 const videoUrl = offlineFilePath || streamUrl
+
+                if (!offlineFilePath && !navigator.onLine) {
+                    throw new Error('Downloaded video file is unavailable')
+                }
 
                 setIsPending(true)
                 await setProperty('save-position-on-quit', false)
@@ -942,13 +1100,21 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 tracklistRef.current.isLoading = true
                 await command('loadfile', [videoUrl, 'replace'])
 
-                // Add external subtitle streams
-                if (track.MediaStreams && Array.isArray(track.MediaStreams)) {
+                if (requestId !== undefined && requestId !== loadRequestRef.current) {
+                    await command('stop', [])
+                    await command('playlist-clear', [])
+                    return false
+                }
+
+                // External subtitle URLs require the server. Loading them offline can block MPV's command queue.
+                const canLoadExternalSubtitles = await api.checkServerReachability()
+
+                if (canLoadExternalSubtitles && track.MediaStreams && Array.isArray(track.MediaStreams)) {
                     const externalSubtitles = getExternalSubtitles(track)
 
                     for (const subtitle of externalSubtitles) {
                         try {
-                            const subtitleUrl = `${api.auth.serverUrl}/Videos/${track.Id}/${mediaSourceId || track.Id}/Subtitles/${subtitle.Index}/Stream.${subtitle.Codec || 'srt'}`
+                            const subtitleUrl = `${api.auth.serverUrl}/Videos/${track.Id}/${requestedMediaSourceId || track.Id}/Subtitles/${subtitle.Index}/Stream.${subtitle.Codec || 'srt'}`
 
                             // Add subtitle with title if available
                             const title = subtitle.DisplayTitle || subtitle.Language || `Subtitle ${subtitle.Index}`
@@ -976,9 +1142,11 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 await setProperty('pause', false)
 
                 setVideoLoaded(true)
+                return true
             } catch (error) {
                 console.error('Failed to load video:', error)
                 setIsPending(false)
+                return false
             }
         },
         [api, audioStorage, bitrate, isInitialized, minResumePercentage, maxResumePercentage]
@@ -988,6 +1156,8 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         if (!currentTrack || !isInitialized) {
             return
         }
+
+        const requestId = ++loadRequestRef.current
 
         abortControllerRef.current?.abort('abort')
         abortControllerRef.current = new AbortController()
@@ -1000,14 +1170,21 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         previousTrackRef.current = currentTrack
 
         try {
-            await loadVideoAndPlay(currentTrack, currentMediaSourceId)
+            const loaded = await loadVideoAndPlay(currentTrack, currentMediaSourceId, requestId)
+            if (!loaded || requestId !== loadRequestRef.current) {
+                return
+            }
 
             setSessionPlayCount(prev => prev + 1)
 
             updateMediaSessionMetadata(currentTrack)
 
             // Report playback start to Jellyfin
-            api.reportPlaybackStart(currentTrack.Id, signal, currentMediaSourceId)
+            void api.checkServerReachability().then(reachable => {
+                if (reachable) {
+                    api.reportPlaybackStart(currentTrack.Id, signal, currentMediaSourceId)
+                }
+            })
         } catch (error) {
             console.error('Error playing track:', error)
         }
@@ -1035,20 +1212,29 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         if (currentTrack) {
             try {
                 console.log('Toggling play/pause. Current state:', isPaused)
-                await command('cycle', ['pause'])
+                const nextPaused = !isPaused
+                await setProperty('pause', nextPaused)
+                setIsPaused(nextPaused)
 
-                if (!isPaused) {
+                if (nextPaused) {
                     lastUserPauseRef.current = Date.now()
-                    api.reportPlaybackProgress(currentTrack.Id, timePos, true, currentMediaSourceId)
+                    void reportPlaybackProgressIfReachable(timePos, true)
                 } else {
-                    api.reportPlaybackProgress(currentTrack.Id, timePos, false, currentMediaSourceId)
+                    void reportPlaybackProgressIfReachable(timePos, false)
                     updateMediaSessionMetadata(currentTrack)
                 }
             } catch (error) {
                 console.error('Failed to toggle play/pause:', error)
             }
         }
-    }, [api, currentTrack, isPaused, isInitialized, timePos, updateMediaSessionMetadata, currentMediaSourceId])
+    }, [
+        currentTrack,
+        isPaused,
+        isInitialized,
+        timePos,
+        updateMediaSessionMetadata,
+        reportPlaybackProgressIfReachable,
+    ])
 
     const protectedPlay = useCallback(async () => {
         const timeSinceLastPause = Date.now() - lastUserPauseRef.current
@@ -1126,6 +1312,7 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             if (isInitialized) {
                 try {
                     await setProperty('time-pos', newTime)
+                    setTimePos(newTime)
                 } catch (error) {
                     console.error('Failed to seek:', error)
                 }
@@ -1258,8 +1445,9 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
         async (seconds: number) => {
             if (isInitialized) {
                 try {
-                    // await command('seek', [seconds.toString(), 'relative']) // = busted, seeks twice..
-                    await setProperty('time-pos', timePos + seconds)
+                    const nextTime = Math.max(0, timePos + seconds)
+                    await setProperty('time-pos', nextTime)
+                    setTimePos(nextTime)
                 } catch (error) {
                     console.error('Failed to skip:', error)
                 }
@@ -1383,10 +1571,14 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
     const clearCurrentTrack = useCallback(
         async (exitFullscreen: boolean = true, forceComplete = false) => {
             await queueTrackTransition(async () => {
+                loadRequestRef.current += 1
                 const trackToClear = activeTrackRef.current || currentTrack
                 if (!trackToClear) return
 
                 const positionToReport = timePosRef.current
+                const mediaSourceIdToReport = activeMediaSourceIdRef.current || currentMediaSourceId
+                const playParentIdToReport = activePlayParentIdRef.current
+                const durationToReport = durationRef.current
 
                 // Exit fullscreen only if it was enabled by the app and exitFullscreen is true
                 if (exitFullscreen && isFullscreen && document.fullscreenElement) {
@@ -1401,9 +1593,12 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 // Stop playback immediately while the stop report is in flight
                 if (isInitialized) {
                     try {
-                        await setProperty('time-pos', 0)
-                        await setProperty('start', `+0`)
+                        await setProperty('pause', true)
+                    } catch (error) {
+                        console.error('Failed to pause playback before stopping:', error)
+                    }
 
+                    try {
                         await command('stop', [])
                         await command('playlist-clear', [])
                         setVideoLoaded(false)
@@ -1411,15 +1606,6 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                         console.error('Failed to stop playback:', error)
                     }
                 }
-
-                // Commit the stopped position and watched state before starting the next track
-                await reportTrackStopped(
-                    trackToClear,
-                    positionToReport,
-                    undefined,
-                    activeMediaSourceIdRef.current || currentMediaSourceId,
-                    forceComplete
-                )
 
                 // Clear the current track
                 setCurrentTrack(undefined)
@@ -1442,12 +1628,41 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
                 if ('mediaSession' in navigator) {
                     navigator.mediaSession.metadata = null
                 }
+
+                if (await api.checkServerReachability()) {
+                    try {
+                        await reportTrackStopped(
+                            trackToClear,
+                            positionToReport,
+                            undefined,
+                            mediaSourceIdToReport,
+                            forceComplete,
+                            playParentIdToReport,
+                            durationToReport
+                        )
+                    } catch (error) {
+                        console.error('Failed to report stopped playback:', error)
+                    }
+
+                    void flushPendingPlaybackUpdates()
+                } else {
+                    queuePendingPlaybackUpdate({
+                        track: trackToClear,
+                        position: positionToReport,
+                        forceComplete,
+                        playParentId: playParentIdToReport,
+                        mediaSourceId: mediaSourceIdToReport,
+                        duration: durationToReport,
+                    })
+                }
             })
         },
         [
             clearStates,
+            api,
             currentMediaSourceId,
             currentTrack,
+            flushPendingPlaybackUpdates,
             isFullscreen,
             isInitialized,
             queueTrackTransition,

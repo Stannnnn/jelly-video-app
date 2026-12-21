@@ -385,6 +385,25 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return response.data
     }
 
+    const checkServerReachability = async (timeoutMs = 2500) => {
+        if (!navigator.onLine) return false
+
+        const controller = new AbortController()
+        const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
+
+        try {
+            const response = await fetch(`${serverUrl.replace(/\/+$/, '')}/System/Info/Public`, {
+                signal: controller.signal,
+                cache: 'no-store',
+            })
+            return response.ok
+        } catch {
+            return false
+        } finally {
+            window.clearTimeout(timeout)
+        }
+    }
+
     const fetchServerConfiguration = async () => {
         const configurationApi = new SystemApi(api.configuration)
         const response = await configurationApi.getConfiguration()
@@ -470,7 +489,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
                         MediaSourceId: mediaSourceId || trackId,
                     },
                 },
-                { signal }
+                { signal: signal ?? AbortSignal.timeout(20000) }
             )
             .catch(console.error)
     }
@@ -1160,6 +1179,7 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         fetchClientIp,
         measureLatency,
         fetchServerInfo,
+        checkServerReachability,
         fetchServerConfiguration,
         fetchPlayCount,
         reportPlaybackStart,

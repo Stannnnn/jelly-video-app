@@ -8,14 +8,21 @@ export const useJellyfinSimilarItems = (itemId: string | undefined, limit = 18) 
         queryKey: ['similarItems', itemId, limit],
         queryFn: async () => {
             if (!itemId) throw new Error('Item ID is required')
-            return await api.getSimilarItems(itemId, limit)
+            if (!navigator.onLine) return []
+
+            try {
+                return await api.getSimilarItems(itemId, limit)
+            } catch {
+                return []
+            }
         },
         enabled: !!itemId,
+        retry: false,
     })
 
     return {
         similarItems: data,
-        isLoading: isFetching || isPending,
+        isLoading: !!itemId && (isFetching || isPending),
         error: error ? error.message : null,
     }
 }

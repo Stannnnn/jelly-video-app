@@ -10,7 +10,8 @@ export const useJellyfinMediaItem = (itemId: string | undefined) => {
         queryKey: ['mediaItem', itemId],
         queryFn: async () => {
             if (!itemId) throw new Error('Item ID is required')
-            if (!navigator.onLine) {
+
+            const getOfflineItem = async () => {
                 const track = await audioStorage.getTrack(itemId)
                 if (!track) throw new Error('No offline data available')
                 const item = { ...track.mediaItem }
@@ -19,7 +20,20 @@ export const useJellyfinMediaItem = (itemId: string | undefined) => {
                 }
                 return item
             }
-            return await api.getItemById(itemId)
+
+            if (!navigator.onLine) {
+                return await getOfflineItem()
+            }
+
+            try {
+                return await api.getItemById(itemId)
+            } catch (apiError) {
+                try {
+                    return await getOfflineItem()
+                } catch {
+                    throw apiError
+                }
+            }
         },
         enabled: !!itemId,
         networkMode: 'always',

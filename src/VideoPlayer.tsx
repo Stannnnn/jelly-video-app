@@ -702,7 +702,7 @@ export const VideoPlayer = ({
         // setPreviewPosition(clampedPercentage)
 
         // Get trickplay preview image - only if trickplay data is available
-        if (currentTrack.Trickplay) {
+        if (navigator.onLine && currentTrack.Trickplay) {
             // Get the first available width from trickplay data
             const trickplayHash = Object.keys(currentTrack.Trickplay)[0]
             const trickplayResolutions = trickplayHash ? currentTrack.Trickplay[trickplayHash] : null

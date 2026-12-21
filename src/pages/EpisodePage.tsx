@@ -5,14 +5,21 @@ import { MediaInfo } from '../components/MediaInfo'
 import { MediaList } from '../components/MediaList'
 import { useJellyfinEpisodes } from '../hooks/Jellyfin/useJellyfinEpisodes'
 import { useJellyfinMediaItem } from '../hooks/Jellyfin/useJellyfinMediaItem'
+import { useJellyfinServerReachability } from '../hooks/Jellyfin/useJellyfinServerReachability'
 import './MediaPages.css'
 
 export const EpisodePage = () => {
     const { id } = useParams<{ id: string }>()
 
     const { mediaItem: episode, isLoading, error } = useJellyfinMediaItem(id)
+    const { status: serverStatus } = useJellyfinServerReachability()
 
-    const { episodes: seasonEpisodes, isLoading: isLoadingEpisodes } = useJellyfinEpisodes(episode?.SeasonId || null)
+    const { episodes: seasonEpisodes, isLoading: isLoadingEpisodes } = useJellyfinEpisodes(
+        episode?.SeasonId || null,
+        undefined,
+        undefined,
+        serverStatus === 'offline'
+    )
 
     if (isLoading) {
         return <Loader />

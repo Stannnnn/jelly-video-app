@@ -15,7 +15,7 @@ export const useJellyfinSpecials = (parentId: string | undefined) => {
 
     return {
         specials: data,
-        isLoading: isFetching || isPending,
+        isLoading: !!parentId && (isFetching || isPending),
         error: error ? error.message : null,
     }
 }

@@ -16,7 +16,7 @@ export const useJellyfinCastCrew = (itemId: string | undefined) => {
     return {
         castCrew: data,
         people: data?.people || [],
-        isLoading: isFetching || isPending,
+        isLoading: !!itemId && (isFetching || isPending),
         error: error ? error.message : null,
     }
 }
