@@ -7,7 +7,7 @@ export const useJellyfinServerReachability = () => {
 
     const { data, refetch } = useQuery({
         queryKey: ['serverReachability', api.auth.serverUrl],
-        queryFn: () => api.checkServerReachability(),
+        queryFn: () => api.checkServerReachability(2500, true),
         staleTime: 30_000,
         retry: false,
     })

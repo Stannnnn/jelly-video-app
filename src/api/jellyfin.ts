@@ -385,23 +385,46 @@ export const initJellyfinApi = ({ serverUrl, userId, token }: { serverUrl: strin
         return response.data
     }
 
-    const checkServerReachability = async (timeoutMs = 2500) => {
+    let reachabilityCache: { value: boolean; expiresAt: number } | undefined
+    let reachabilityRequest: Promise<boolean> | undefined
+
+    const checkServerReachability = async (timeoutMs = 2500, force = false) => {
         if (!navigator.onLine) return false
+
+        const now = Date.now()
+        if (!force && reachabilityCache && reachabilityCache.expiresAt > now) {
+            return reachabilityCache.value
+        }
+
+        if (reachabilityRequest) {
+            return await reachabilityRequest
+        }
 
         const controller = new AbortController()
         const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
 
-        try {
-            const response = await fetch(`${serverUrl.replace(/\/+$/, '')}/System/Info/Public`, {
-                signal: controller.signal,
-                cache: 'no-store',
-            })
-            return response.ok
-        } catch {
-            return false
-        } finally {
-            window.clearTimeout(timeout)
-        }
+        reachabilityRequest = (async () => {
+            try {
+                const response = await fetch(`${serverUrl.replace(/\/+$/, '')}/System/Info/Public`, {
+                    signal: controller.signal,
+                    cache: 'no-store',
+                })
+                const value = response.ok
+                reachabilityCache = {
+                    value,
+                    expiresAt: Date.now() + (value ? 30_000 : 5_000),
+                }
+                return value
+            } catch {
+                reachabilityCache = { value: false, expiresAt: Date.now() + 5_000 }
+                return false
+            } finally {
+                window.clearTimeout(timeout)
+                reachabilityRequest = undefined
+            }
+        })()
+
+        return await reachabilityRequest
     }
 
     const fetchServerConfiguration = async () => {
