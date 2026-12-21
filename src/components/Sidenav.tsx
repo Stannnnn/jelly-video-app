@@ -269,33 +269,50 @@ export const Sidenav = (props: { username: string; serverStatus: 'checking' | 'o
                                                                 {item.Name}
                                                             </div>
                                                             <div className="container">
-                                                                <div className="type">
+                                                                <div
+                                                                    className="type"
+                                                                    title={item.Type === 'Episode' ? 'Series' : ''}
+                                                                >
                                                                     {item.Type === 'Movie' && 'Movie'}
                                                                     {item.Type === 'Series' && 'Series'}
                                                                     {item.Type === 'Episode' &&
-                                                                        `Episode - ${item.SeriesName || ''}`}
+                                                                        `${item.SeriesName || ''}`}
                                                                     {item.Type === 'BoxSet' && 'Collection'}
                                                                 </div>
                                                                 {item.Type !== 'Person' && (
                                                                     <>
                                                                         <div className="divider"></div>
-                                                                        <div
-                                                                            className="date"
-                                                                            title={
-                                                                                item.PremiereDate &&
-                                                                                !isNaN(Date.parse(item.PremiereDate))
-                                                                                    ? new Date(item.PremiereDate)
-                                                                                          .getFullYear()
-                                                                                          .toString()
-                                                                                    : ''
-                                                                            }
-                                                                        >
-                                                                            {item.PremiereDate
-                                                                                ? new Date(
-                                                                                      item.PremiereDate
-                                                                                  ).getFullYear()
-                                                                                : ''}
-                                                                        </div>
+                                                                        {item.Type !== 'Episode' && (
+                                                                            <div
+                                                                                className="date"
+                                                                                title={
+                                                                                    item.PremiereDate &&
+                                                                                    !isNaN(
+                                                                                        Date.parse(item.PremiereDate)
+                                                                                    )
+                                                                                        ? new Date(item.PremiereDate)
+                                                                                              .getFullYear()
+                                                                                              .toString()
+                                                                                        : ''
+                                                                                }
+                                                                            >
+                                                                                {item.PremiereDate
+                                                                                    ? new Date(
+                                                                                          item.PremiereDate
+                                                                                      ).getFullYear()
+                                                                                    : ''}
+                                                                            </div>
+                                                                        )}
+                                                                        {item.Type === 'Episode' &&
+                                                                            item.ParentIndexNumber != null &&
+                                                                            item.IndexNumber != null && (
+                                                                                <div
+                                                                                    className="date"
+                                                                                    title={`Season ${String(item.ParentIndexNumber)} Episode ${String(item.IndexNumber)}`}
+                                                                                >
+                                                                                    {`S${String(item.ParentIndexNumber).padStart(2, '0')} E${String(item.IndexNumber).padStart(2, '0')}`}
+                                                                                </div>
+                                                                            )}
                                                                     </>
                                                                 )}
                                                             </div>
