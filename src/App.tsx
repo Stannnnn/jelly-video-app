@@ -22,6 +22,7 @@ import { ScrollContextProvider } from './context/ScrollContext/ScrollContextProv
 import { useSidenavContext } from './context/SidenavContext/SidenavContext'
 import { SidenavContextProvider } from './context/SidenavContext/SidenavContextProvider'
 import { ThemeContextProvider } from './context/ThemeContext/ThemeContextProvider'
+import { useJellyfinServerReachability } from './hooks/Jellyfin/useJellyfinServerReachability'
 import { CollectionPage } from './pages/CollectionPage'
 import { Collections } from './pages/Collections'
 import { CombinedWatch } from './pages/CombinedWatch'
@@ -30,8 +31,8 @@ import { Favorites } from './pages/Favorites'
 import { Home } from './pages/Home'
 import { LibraryPage } from './pages/LibraryPage'
 import { Login } from './pages/Login'
-import { MoviePage } from './pages/MoviePage'
 import { MovieGenrePage } from './pages/MovieGenres'
+import { MoviePage } from './pages/MoviePage'
 import { Movies } from './pages/Movies'
 import { NextUp } from './pages/NextUp'
 import { PersonMovies } from './pages/PersonMovies'
@@ -198,6 +199,15 @@ const MainLayout = ({
 }) => {
     const { showSidenav, toggleSidenav } = useSidenavContext()
     const location = useLocation()
+    const { status: serverStatus } = useJellyfinServerReachability()
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('offline', serverStatus === 'offline')
+
+        return () => {
+            document.documentElement.classList.remove('offline')
+        }
+    }, [serverStatus])
 
     useEffect(() => {
         const onKeyDown = async (e: KeyboardEvent) => {
@@ -257,7 +267,7 @@ const MainLayout = ({
                             onClick={showSidenav ? toggleSidenav : undefined}
                         />
 
-                        <Sidenav username={auth.username} />
+                        <Sidenav username={auth.username} serverStatus={serverStatus} />
 
                         <Routes>
                             <Route path="/" element={<Main pageTitle="Home" content={Home}></Main>} />
@@ -311,15 +321,11 @@ const MainLayout = ({
                             />
                             <Route
                                 path="/playlist/:id"
-                                element={
-                                    <Main pageTitle="Playlist" content={PlaylistPage} filterType={'playlist'} />
-                                }
+                                element={<Main pageTitle="Playlist" content={PlaylistPage} filterType={'playlist'} />}
                             />
                             <Route
                                 path="/library/:id"
-                                element={
-                                    <Main pageTitle="Library" content={LibraryPage} filterType={'mediaLibrary'} />
-                                }
+                                element={<Main pageTitle="Library" content={LibraryPage} filterType={'mediaLibrary'} />}
                             />
                             <Route
                                 path="/favorites"
@@ -331,9 +337,7 @@ const MainLayout = ({
                             />
                             <Route
                                 path="/continue-watching"
-                                element={
-                                    <Main pageTitle="Continue Watching & Next Up" content={CombinedWatch} />
-                                }
+                                element={<Main pageTitle="Continue Watching & Next Up" content={CombinedWatch} />}
                             />
                             <Route
                                 path="/recently-added-movies"

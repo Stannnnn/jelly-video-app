@@ -110,6 +110,11 @@ html.winOS:not(.fluent-scroll) .sidenav > .sidenav_wrapper > .sidenav_footer {
     margin-bottom: 6px;
 }
 
+html.offline .sidenav > .sidenav_wrapper > .sidenav_content > ul > li > a {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
 .sidenav > .sidenav_wrapper > .sidenav_content > ul > li > a {
     display: flex;
     font-size: 0.85rem;
@@ -119,7 +124,8 @@ html.winOS:not(.fluent-scroll) .sidenav > .sidenav_wrapper > .sidenav_footer {
     border-radius: 8px;
     transition:
         background-color 0.2s ease-out,
-        color 0.2s ease-out;
+        color 0.2s ease-out,
+        opacity 0.2s ease-out;
 }
 
 @supports (corner-shape: squircle) {
@@ -655,6 +661,11 @@ html.winOS:not(.fluent-scroll) .sidenav > .sidenav_wrapper > .sidenav_footer {
 .sidenav > .sidenav_wrapper > .sidenav_footer > .account > .status > .indicator {
     color: var(--font-color-tertiary);
     margin-bottom: 2px;
+    transition: color 0.2s ease-out;
+}
+
+.sidenav > .sidenav_wrapper > .sidenav_footer > .account > .status > .indicator.offline {
+    color: var(--font-color-error-light);
 }
 
 .sidenav > .sidenav_wrapper > .sidenav_footer > .account > .status > .username {

@@ -222,8 +222,8 @@ html.dark {
     --font-color-tertiary: #9b999e;
     --font-color-inverted: #ffffff;
     --font-color-active: #ffffff;
-    --font-color-error: #cc3a3a;
-    --font-color-error-light: #e45353;
+    --font-color-error: #d83a3a;
+    --font-color-error-light: #df4f4f;
     --border-color: #1f1f1f;
     --border-color-secondary: #303030;
     --link-color: #9e7de9;

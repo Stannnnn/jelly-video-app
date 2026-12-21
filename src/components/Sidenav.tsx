@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import '../App.css'
 import { useDownloadContext } from '../context/DownloadContext/DownloadContext'
 import { buildUrlWithSavedFilters } from '../context/FilterContext/FilterContext'
+import { useJellyfinContext } from '../context/JellyfinContext/JellyfinContext'
 import { usePlaybackContext } from '../context/PlaybackContext/PlaybackContext'
 import { useScrollContext } from '../context/ScrollContext/ScrollContext'
 import { useSidenavContext } from '../context/SidenavContext/SidenavContext'
@@ -15,9 +16,10 @@ import { JellyImg } from './JellyImg'
 import './Sidenav.css'
 import { DownloadingIcon, SearchClearIcon, SearchIcon } from './SvgIcons'
 
-export const Sidenav = (props: { username: string }) => {
+export const Sidenav = (props: { username: string; serverStatus: 'checking' | 'online' | 'offline' }) => {
     const navigate = useNavigate()
     const { checkForUpdates } = usePlaybackContext()
+    const api = useJellyfinContext()
 
     const { updateStatus } = useUpdateChecker(checkForUpdates)
     const location = useLocation()
@@ -84,7 +86,11 @@ export const Sidenav = (props: { username: string }) => {
         <aside className="sidenav">
             <div className={'sidenav_wrapper' + (showSidenav ? ' active' : '') + (disabled ? ' lockscroll' : '')}>
                 <div className="sidenav_header">
-                    <NavLink to="/" onClick={closeSidenav} className="logo"></NavLink>
+                    {props.serverStatus === 'offline' ? (
+                        <NavLink to="/downloads" onClick={closeSidenav} className="logo"></NavLink>
+                    ) : (
+                        <NavLink to="/" onClick={closeSidenav} className="logo"></NavLink>
+                    )}
                 </div>
                 <nav className="sidenav_content">
                     <ul className="links noSelect">
@@ -180,7 +186,7 @@ export const Sidenav = (props: { username: string }) => {
                                 </div>
                                 <input
                                     type="search"
-                                    placeholder="Search"
+                                    placeholder={props.serverStatus === 'offline' ? 'Search downloads' : 'Search'}
                                     value={searchQuery}
                                     onChange={handleSearchChange}
                                     ref={searchInputRef}
@@ -315,7 +321,16 @@ export const Sidenav = (props: { username: string }) => {
                 <div className="sidenav_footer">
                     <div className="account">
                         <div className="status">
-                            <div className="indicator">Connected</div>
+                            <div
+                                className={props.serverStatus === 'offline' ? 'indicator offline' : 'indicator'}
+                                title={
+                                    props.serverStatus === 'offline'
+                                        ? 'Offline (connection lost) - only downloaded content available'
+                                        : `Connected to ${api.auth.serverUrl}`
+                                }
+                            >
+                                {props.serverStatus === 'offline' ? 'Offline' : 'Connected'}
+                            </div>
                             {enableProfiles ? (
                                 <>
                                     <NavLink

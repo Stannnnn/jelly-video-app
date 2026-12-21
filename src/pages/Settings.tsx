@@ -1213,7 +1213,7 @@ export const Settings = ({ onLogout }: { onLogout: () => void }) => {
                 <div className="title">Session</div>
                 <div className="desc">
                     <p>
-                        Currently connected to{' '}
+                        Connected to{' '}
                         <a target="_blank" rel="noopener noreferrer" className="textlink" href={api.auth.serverUrl}>
                             {api.auth.serverUrl}
                         </a>{' '}
