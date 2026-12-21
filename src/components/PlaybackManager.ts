@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
     command,
     destroy,
-    getProperty,
     init,
     observeProperties,
     setProperty,
@@ -986,43 +985,6 @@ export const usePlaybackManager = ({ initialVolume, clearOnLogout }: PlaybackMan
             }
         }
     }, [isInitialized])
-
-    useEffect(() => {
-        if (!isInitialized || !currentTrack) return
-
-        let cancelled = false
-
-        const syncMpvState = async () => {
-            try {
-                const [position, durationValue, paused] = await Promise.all([
-                    getProperty<number>('time-pos', 'double'),
-                    getProperty<number>('duration', 'double'),
-                    getProperty<boolean>('pause', 'flag'),
-                ])
-
-                if (cancelled) return
-                if (typeof position === 'number' && Number.isFinite(position)) setTimePos(position)
-                if (typeof durationValue === 'number' && Number.isFinite(durationValue)) {
-                    setDuration(durationValue)
-                }
-                if (typeof paused === 'boolean') setIsPaused(paused)
-            } catch (error) {
-                if (!cancelled) {
-                    console.error('Failed to sync MPV state:', error)
-                }
-            }
-        }
-
-        void syncMpvState()
-        const interval = window.setInterval(() => {
-            void syncMpvState()
-        }, 250)
-
-        return () => {
-            cancelled = true
-            window.clearInterval(interval)
-        }
-    }, [currentTrack, isInitialized])
 
     // Report playback progress to Jellyfin
     useEffect(() => {
