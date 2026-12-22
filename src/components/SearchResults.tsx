@@ -4,6 +4,7 @@ import { Loader } from '../components/Loader'
 import { MediaList } from '../components/MediaList'
 import { usePageTitle } from '../context/PageTitleContext/PageTitleContext'
 import { useJellyfinSearchDetailed } from '../hooks/Jellyfin/useJellyfinSearchDetailed'
+import { useJellyfinServerReachability } from '../hooks/Jellyfin/useJellyfinServerReachability'
 import { useGridColumnCounts } from '../hooks/useGridColumnCounts'
 
 export const SearchResults = () => {
@@ -14,6 +15,7 @@ export const SearchResults = () => {
     const { portrait: portraitColumns, square: squareColumns } = useGridColumnCounts(searchResultsRef, !loading)
     const portraitItemCount = Math.min(portraitColumns * 2, 18)
     const personItemCount = Math.min(squareColumns * 2, 24)
+    const { status: serverStatus } = useJellyfinServerReachability()
 
     useEffect(() => {
         if (query) {
@@ -40,6 +42,24 @@ export const SearchResults = () => {
                         )}
                     </div>
                     <MediaList items={results.movies.slice(0, portraitItemCount)} isLoading={loading} type="movie" />
+                </div>
+            )}
+
+            {serverStatus === 'offline' && results.episodes.length > 0 && (
+                <div className="section episodes">
+                    <div className="container">
+                        <div className="title">Episodes</div>
+                        {results.episodes.length > portraitItemCount && (
+                            <Link to={`/search/${encodeURIComponent(query)}/episodes`} className="see-more noSelect">
+                                See more
+                            </Link>
+                        )}
+                    </div>
+                    <MediaList
+                        items={results.episodes.slice(0, portraitItemCount)}
+                        isLoading={loading}
+                        type="episode"
+                    />
                 </div>
             )}
 
@@ -96,6 +116,7 @@ export const SearchResults = () => {
 
             {results.movies.length === 0 &&
                 results.series.length === 0 &&
+                (serverStatus !== 'offline' || results.episodes.length === 0) &&
                 results.collections.length === 0 &&
                 results.persons.length === 0 && <div>No results found for '{query}'.</div>}
         </div>

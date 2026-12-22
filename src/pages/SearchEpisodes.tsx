@@ -23,7 +23,7 @@ export const SearchEpisodes = () => {
     if (!query) return <div>Enter a search query to see results.</div>
 
     return (
-        <div className="search-results-page">
+        <div className="search-results-media">
             <div className="search-content">
                 {(isLoading || items.length > 0) && (
                     <MediaList items={items} isLoading={isLoading} type="episode" loadMore={loadMore} />

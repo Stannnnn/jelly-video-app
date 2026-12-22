@@ -8,6 +8,7 @@ import { useJellyfinContext } from '../../context/JellyfinContext/JellyfinContex
 interface SearchResults {
     movies: MediaItem[]
     series: MediaItem[]
+    episodes: MediaItem[]
     collections: MediaItem[]
     persons: MediaItem[]
 }
@@ -33,6 +34,7 @@ export const useJellyfinSearchDetailed = (searchQuery: string | undefined) => {
                 return {
                     movies: [],
                     series: [],
+                    episodes: [],
                     collections: [],
                     persons: [],
                 }
@@ -50,15 +52,17 @@ export const useJellyfinSearchDetailed = (searchQuery: string | undefined) => {
                 return {
                     movies,
                     series,
+                    episodes: [],
                     collections,
                     persons,
                 }
             } else {
-                const offlineSongs = await audioStorage.searchOfflineItems(debouncedSearchQuery, 50)
+                const offlineItems = await audioStorage.searchOfflineItems(debouncedSearchQuery)
                 return {
-                    movies: offlineSongs,
-                    series: [],
-                    collections: [],
+                    movies: offlineItems.filter(item => item.Type === 'Movie'),
+                    episodes: offlineItems.filter(item => item.Type === 'Episode'),
+                    series: offlineItems.filter(item => item.Type === 'Series'),
+                    collections: offlineItems.filter(item => item.Type === 'BoxSet'),
                     persons: [],
                 }
             }
@@ -69,6 +73,7 @@ export const useJellyfinSearchDetailed = (searchQuery: string | undefined) => {
         results: data || {
             movies: [],
             series: [],
+            episodes: [],
             collections: [],
             persons: [],
         },
