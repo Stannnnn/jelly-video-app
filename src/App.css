@@ -199,7 +199,7 @@ html.light {
     --btn-brand-color-hover: #9470e9;
     --btn-brand-color-disabled: #caa5f0;
     --success-color: #2da825;
-    --overlay-bg: rgb(0 0 0 / 25%); /* Not used */
+    --overlay-bg: rgb(0 0 0 / 25%);
     --bg-color-dimmer: rgba(22, 11, 37, 0.4);
     --volume-dot-color: #bbbbbb; /* Not used */
     --volume-dot-color-active: #a1a1a1; /* Not used */
@@ -207,7 +207,6 @@ html.light {
     --scrollbar-color-hover: #8a8a8a;
     --dropdown-shadow: 0 0 4px rgba(0, 0, 0, 0.06);
     --shadow-border: rgba(0, 0, 0, 0.08);
-    --progress-bar: rgba(0, 0, 0, 0.2);
 }
 
 html.dark {
@@ -237,7 +236,7 @@ html.dark {
     --btn-brand-color-hover: #9e53f3;
     --btn-brand-color-disabled: #b487e7;
     --success-color: #48ed3c;
-    --overlay-bg: rgb(0 0 0 / 40%); /* Not used */
+    --overlay-bg: rgb(0 0 0 / 40%);
     --bg-color-dimmer: rgba(7, 3, 12, 0.6);
     --volume-dot-color: #87868a; /* Not used */
     --volume-dot-color-active: #c4c1c7; /* Not used */
@@ -245,7 +244,6 @@ html.dark {
     --scrollbar-color-hover: #aba9af;
     --dropdown-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
     --shadow-border: rgba(255, 255, 255, 0.08);
-    --progress-bar: rgba(255, 255, 255, 0.16);
 }
 
 html:has(> body > #root > .video-app > .interface) {

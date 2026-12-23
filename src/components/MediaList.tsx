@@ -138,16 +138,22 @@ export const MediaList = ({
                         <JellyImg item={item} type={'Primary'} width={180} height={270} />
                         <MediaIndicators item={item} disableActions={disableActions} removeButton={removeButton} />
                         {currentDownloadingId === item.Id && item.offlineState === 'downloading' && (
-                            <div
-                                ref={progressBarRef as React.RefObject<HTMLDivElement>}
-                                className="progress-indicator"
-                                title={`Downloading ${downloadPercentage ?? 0}%`}
-                                style={
-                                    {
-                                        '--progress-percent': `${downloadPercentage ?? 0}%`,
-                                    } as React.CSSProperties
-                                }
-                            />
+                            <>
+                                <div className="overlay" />
+                                <div className="progress-title">
+                                    <span className="text">Downloading</span>
+                                    <span className="number">{downloadPercentage ?? 0}</span>%
+                                </div>
+                                <div
+                                    ref={progressBarRef as React.RefObject<HTMLDivElement>}
+                                    className="progress-indicator"
+                                    style={
+                                        {
+                                            '--progress-percent': `${downloadPercentage ?? 0}%`,
+                                        } as React.CSSProperties
+                                    }
+                                />
+                            </>
                         )}
                         <div className="border" />
                     </div>

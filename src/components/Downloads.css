@@ -48,8 +48,41 @@
 }
 
 .downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .thumbnail {
-    opacity: 0.6;
     filter: grayscale(0.6);
+}
+
+.downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background-color: rgb(0 0 0 / 40%);
+}
+
+@supports (corner-shape: squircle) {
+    .downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .overlay {
+        border-radius: 16px;
+        corner-shape: squircle;
+    }
+}
+
+.downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .progress-title {
+    position: absolute;
+    bottom: 18px;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--font-color-inverted);
+}
+
+.downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .progress-title > .number {
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
 }
 
 .downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .progress-indicator {
@@ -62,13 +95,13 @@
     width: calc(100% - 16px);
     border-radius: 8px;
     backdrop-filter: blur(2px);
-    background-color: var(--progress-bar);
+    background-color: rgba(255, 255, 255, 0.2);
     background: linear-gradient(
         to right,
         var(--brand-color) 0%,
         var(--brand-color) var(--progress-percent, 0%),
-        var(--progress-bar) var(--progress-percent, 0%),
-        var(--progress-bar) 100%
+        rgba(255, 255, 255, 0.2) var(--progress-percent, 0%),
+        rgba(255, 255, 255, 0.2) 100%
     );
 }
 
@@ -86,7 +119,7 @@
 }
 
 .downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .media-indicators > .icon.remove {
-    color: var(--font-color-active);
+    color: var(--font-color-inverted);
 }
 
 .downloads-page > .queue-list > .media-list .media-item > .media-thumbnail > .media-indicators > .icon.remove:hover {
